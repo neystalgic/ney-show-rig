@@ -65,6 +65,19 @@ def ask_rig(text):
         return r.read().decode('utf-8', 'replace')
 
 
+def presence(state):
+    """Nov 29: tell the rig what Jarvis is doing (his lamp breathes / shimmers / pulses). Never blocks, never fails."""
+    def go():
+        try:
+            with open(os.path.join(RIG, 'rig_control.token')) as f:
+                tok = f.read().strip()
+            req = urllib.request.Request('http://127.0.0.1:7040/presence?state=' + state, headers={'X-Token': tok})
+            urllib.request.urlopen(req, timeout=3).read()
+        except Exception:
+            pass
+    threading.Thread(target=go, daemon=True).start()
+
+
 HALLUCINATIONS = {'', 'you', 'thank you', 'thank you.', 'thanks for watching', 'thanks for watching!', '.', 'bye.', 'okay.'}
 
 
@@ -127,6 +140,7 @@ def main():
 
     def say(text):
         speaking.set()
+        presence('speaking')
         try:
             subprocess.run(['/usr/bin/say', '-v', s['voice'], text], timeout=60)
         finally:
@@ -135,6 +149,7 @@ def main():
                 q.queue.clear()
             wake.reset()
             speaking.clear()
+            presence('idle')
 
     import collections
     ears, mode, last_wake = Ears(), 'wake', 0.0
@@ -151,12 +166,14 @@ def main():
                     ch = my_chime() or os.path.join(HERE, 'sounds', s.get('chime') or '')
                     subprocess.Popen(['/usr/bin/afplay', ch if os.path.isfile(ch) else '/System/Library/Sounds/Tink.aiff'])
                     ears.reset(float(np.percentile(list(room), 20)) if room else 0.01)
+                    presence('listening')
                     mode = 'hear'
                 continue
             r = ears.feed(frame)
             if r is None:
                 continue
             mode = 'wake'
+            presence('thinking')
             segs, _ = stt.transcribe(ears.audio(), language='en', beam_size=1, initial_prompt=VOCAB)
             text = ' '.join(x.text for x in segs).strip()
             log('heard: %r' % text)
@@ -164,6 +181,7 @@ def main():
             bare = bare.replace('hey jarvis', '').replace('jarvis', '').strip(' .,!?')
             if bare in HALLUCINATIONS:
                 log('nothing said after the wake word')
+                presence('idle')
                 continue
             try:
                 reply = ask_rig(text)
@@ -171,7 +189,10 @@ def main():
                 reply = "I can't reach the rig right now."
                 log('ask failed: %s' % e)
             log('reply: %r' % reply)
-            threading.Thread(target=say, args=(reply,), daemon=True).start()
+            if reply and reply.strip():                  # Nov 20: noise / a false wake -> say nothing
+                threading.Thread(target=say, args=(reply,), daemon=True).start()
+            else:
+                presence('idle')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,28 @@
+spot1 lean25 az0: on the Coexist flag (new placement), wall across from the projector -- small part of the beam
+spot1 lean25 az45: Coexist flag, higher up
+spot1 lean25 az90: ceiling by the Coexist flag
+spot1 lean25 az135: ceiling, pointed toward the fireplace-ish
+spot1 lean25 az180: ceiling, barely hits the corner of the UV tapestry
+spot1 lean25 az225: ALL cloud (Michael: may move this cloud + the orange balloon to free up range for Spot 1 + Head 4)
+spot1 lean25 az270: ceiling above the gray couch
+spot1 lean25 az315: up toward the Good Vibes poster, not quite hitting it
+spot1 lean30 az180: corner of the UV tapestry
+spot1 lean30 az200: half on the UV tapestry, half toward the art wall (best within its 30 deg cap)
+
+PROPOSED SPOT 1 (Nov 29): keep its 30 deg cap (everything it reaches = ceiling or the wall right behind the desk; can't
+  reach the screen, the fan or a face). Its two OLD zones (az 180 lean 12, az 0 lean 10) pointed at things from the old
+  spot -- they now block the Coexist flag (0) and the UV tapestry side (180). Proposal: drop them (cap 30 everywhere).
+  UV hold: az 200 lean 30 = half on the UV tapestry (the most it can reach at 30). (Head 4 lands right on the tapestry
+  at az 90 lean 60, but the LM70S heads are RGBW -- no true UV -- so only the spots make it glow.) Option for full
+  cover: let Spot 1 lean ~35-40 toward az ~195 ONLY (test first, Michael's call).
+  Saved aims: Coexist flag az 0 lean 25 / az 45 lean 25 (higher) | UV half az 200 lean 30 | gray couch ceiling az 270 lean 25
+spot1 UV-only az190 lean30: still lights the cloud (white cotton fluoresces) -> move the cloud
+CORRECTION (Nov 29 evening): the live node had Spot 1 at max lean 85, not 30 (the local heads_config copy was stale).
+  Removing its old zones left it at 85 everywhere. Fix = apply_spot1_tilt.py: max 40 toward the tapestry (181-219), 30 elsewhere.
+spot1 UV az200 lean35: not enough (Michael: go more)
+spot1 UV az200 lean40: GLOWS on the near-left part of the UV tapestry (photo) -- saved as the UV aim
+spot1 UV az200 lean40: hits ONE CORNER, not the centre
+spot1 blue az200 lean50: close to the centre -- needs to point more toward the front door
+spot1 blue az215 lean50: right direction, tilt more
+spot1 blue az215 lean58: a little too far
+spot1 blue az215 lean54: pretty much CENTRED on the UV tapestry -> saved as the UV aim

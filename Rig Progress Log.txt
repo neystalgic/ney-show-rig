@@ -1,6 +1,13 @@
 RIG PROGRESS LOG -- newest entry at the top. Written by the "Rig away loop" each run.
 Format: date time | task | what changed | tests | what's next / needs Michael
 ====================================================================================
+2026-11-18 02:20 UTC | Calibration day with Michael (live) | Head 3 tilt_up 31700; full range of motion on all
+  fixtures (lean 85, Spot 2 pan window opened, show dmx_lean_cap 85 + dmx_move 1); designated no-go zones only (chair,
+  mirror, screen, projector lens, studio desk/chair per head); 30+ named aims checked/saved for Heads 1-4; both spots'
+  UV tapestry centre + 4 corners (Tap Dial AIM MODE -- Michael steers, works far better than guessing); new button 3
+  mode "uvscan"; cloud aims list (8) for night sky mode in zones_calibration.json | tests: tap 110/110, spot power
+  52/52, spot calib 63/63, hub_modes 87/87, selftest 0 FAIL | next: spot targets beyond the tapestry; night sky mode
+  with the clouds; button 4 show modes; node page split (heads vs spots).
 2026-11-17 09:09 UTC | Content mode, Mac side (W5) | away/content-mode/ (NEW): content_mode.py = on/off + 5-min timer
   (fake-clock tested): "content mode confirmed" starts the light show with strobe any time (dmx_strobe always), colour
   every beat (flash_beats 1) and white (new hub setting content_white: the 2 "never white" floors + strobe hit go
@@ -308,3 +315,169 @@ Format: date time | task | what changed | tests | what's next / needs Michael
   for Michael: none (if Health Sync lacks Resting Energy, BRAIN could note 'deficit uses est. resting kcal').
 2026-11-11 | setup | Backlog + this log + away/ folder created; loop scheduled every
   3 h (11:48, 14:48, 17:48, 20:48, 23:48), build + test only, Michael deploys.
+
+Nov 18 (late morning) -- POCKET for the rainbow music show (hub_modes.py + hub_audio.py, backups *.bak-*-pocket):
+  snaps follow Michael's actual hits, not the beat grid: every 2nd kick = colour, each kick = chase step,
+  each snare = heads jump, snares + hats = spot gobos. Dynamics kept: raw loudness (new feat 'db') vs the loudest
+  moment of the last ~30 s scales everything (20 dB under = floor). 2 s silence -> beat clock. Tests 119/119.
+  Known limit: hub_audio LIGHT_GAP/LIGHT_RATE (kick >= 0.2 s apart, ~3/s) also gates the DMX snaps.
+  Scarlett 4i4: Monitor knob is analogue on outputs 1-2 only (Focusrite); the fill on 3-4 can't follow it.
+  Tap Dial user manual written (Claude Doc "Tap Dial User Manual").
+
+Nov 18 (midday, with Michael) -- the improvements day:
+  Head 1 UV tapestry re-aimed (pan 5908 tilt 16016). Live pocket test with his track: found the hub stuck in MOVIE
+  mode (settings.movie left on by a Movie scene) -> Rainbow show / Show now switch it off. Tap Dial: VJ entry blink +
+  Behind Desk breathes white in VJ, hold-on blip, dial = brightness while frozen, tap 4 leaves aim mode, fill speaker
+  follows the scene. Hub: pocket hits (heard vs lit), bands sub/low/mid/high (+ TD asub/alow/amid/ahigh), chase every
+  other groove phrase, heads CALM by default (pocket_moves), pivots off, drop never deals the relay (flaky test fixed).
+  Jarvis: "pocket tight" / "pocket loose". Selftest 0 FAIL. Tests: hub_modes 130, tap dial 232, jarvis all.
+
+Nov 18 (afternoon, Michael at work) -- GLITCHES + the Unreal feed:
+  hub_glitch.py (new): gap / stutter / crush / jump from the analyser's frames (dB per band, spectral flatness).
+  Room: gap = holds its breath (dark), stutter = time stops (freeze), crush = one zone flares white 0.35 s,
+  jump = the rainbow skips 3 colours. Setting glitch_on (default on). beat_sender: /ney/band/*, /ney/gap,
+  /ney/stutter, /ney/glitch (once per event), /ney/lamp (every zone) + restarts itself on new code from now on
+  (the running copy is old: pkill -f beat_sender.py once; the keeper restarts it). Unreal deck part H written.
+  Tests: glitch 24 (synthetic + real FFT path), hub_modes 138. Selftest 45 ok, 0 FAIL. Hub picks it up on start.
+  Mac confirmed on Ethernet (USB LAN above Wi-Fi). VPN active on the Mac -- first suspect if local traffic drops.
+
+Nov 18 night -- hub start race FIXED: hue_hub takes an exclusive lock (.hub.lock) before starting (a second hub
+  stands down, proven live during a reload), a hub whose desk port is taken exits instead of lingering, and the
+  Tap Dial's Rainbow show re-starts the engine if it isn't answering 20 s later. Ableton drum MIDI (IAC ch 10)
+  drives exact hits. ROY G BIV order kept on every hit (no skips). Visualizer layer reverted at Michael's ask.
+
+Nov 19 11:47 -- daily check: the 11:36 self-test FAIL 'Music engine running but not answering' was a false alarm made by
+  the new hub-lock test (its probe process was named hue_hub.py, so the self-test's pgrep saw a 'hub'). Renamed
+  to lock_probe.py; self-test re-run 47 ok, 0 FAIL. Overnight away loop: hourly runs ok, backlog empty.
+
+Nov 20 19:05 -- Jarvis false wake at 18:57 (wake 0.98, probably game/TV audio) heard 'Shh, chh, chh...' and the model
+  guessed 'lights off'. Fixed: noise (fewer than 2 real words) never reaches the model and Jarvis stays silent; the
+  model may only pick off/night/heads-off/couch when the words mention lights/off/night/bed/etc. Tests updated
+  (test_jarvis + the old away suites). New bridge task jarvis_logs copies /tmp Jarvis logs to bridge/outbox.
+
+Nov 22 11:47 -- Jarvis noise guard was NOT live until now: rig_control answers Jarvis in-process (import jarvis) and
+  hadn't been reloaded since the Nov 20 fix (the 22:27 'Big, big, big, big' false wake ran the old code). Reloaded;
+  verified live: ask 'Big, big, big, big.' -> silent, nothing changed. Test case added. Self-test 49 ok, 0 FAIL.
+  RULE: after editing jarvis/jarvis.py, reload rig_control too (not only jarvis_restart).
+
+Nov 22 21:20 -- HUB FROZE AT START (hold 4 'did nothing', hues stuck): the Mac's MIDI system (CoreMIDI) wedged after
+  the Scarlett dropped out (21:04 'no input called Scarlett'); opening a MIDI port then blocked inside rtmidi WITHOUT
+  releasing Python's lock, so the whole hub froze (midi_call's timeout can't help) and the Tap Dial queue backed up
+  behind 20x hub retries. Fixes: settings trig_on=false, trig_ableton=false, relay_on=false (no MIDI opens beyond
+  Live's IAC pads); hub_relay skips the Scarlett port when trig_on is off; tap_switch's Rainbow show never sits on
+  the button queue when the engine isn't answering (the 20 s show check re-applies). A Mac restart (or
+  'killall MIDIServer') clears the wedged MIDI system; turn relay_on back on for the Zephyrus MIDI relay after.
+
+Nov 25 13:10 -- THE MAX SHOW (Michael: "cascading effects ... more than just rainbows. I want strobes, max colour, max bang
+  for our buck"). His picks: strobes on drops + builds, palettes neon pairs / fire-ice / mono + white / UV + purple, a
+  SEPARATE show (hold 4 + the rainbow show untouched). New hub_max.py (dmx_pattern 'max'): grooves = cascade / domino /
+  neon fight / waterfall (a new piece + palette every phrase), builds = riser (strobes beat -> 8th -> 16th, white at the
+  end, heads gather up; drummer-only: a black inhale on the last beat), drops = impact (2 s burst on the heads' own
+  strobe + spot shutters, then kick hits 4 bars, snare hits after; fire <-> ice), breakdowns = deep UV. No music: the
+  built-in drummer plays a whole 6-phrase song on a loop. hub_dmx: the director's strobe hits go through the existing
+  guards (cone, strobe_max_hz per head, hub cap 8/s, guest mode file + the node, movie, blackout); the rainbow show still
+  never strobes. Start: bridge/tap_cmd.json {"mode": "maxshow"} (powers lamps/heads/spots like hold 4 ON; preset =
+  show_default.json + max_show.json, heads dmx_level 0.75). Hold 4 = off. Not on the dial yet.
+  Tests: max show 42, strobe guards 16, hub_modes 163, tap dial 261. Self-test 51 ok, 0 FAIL. Backups *.bak-nov25-max.
+  FOUND: with NO music the hub's section is 'quiet' -> the RAINBOW show only plays Rainbow breath (not the drummer
+  pieces I told Michael on Nov 24). Not changed (his loved show) -- ask first. Also: the saved show's extra keys
+  (chase_seq, spot_scan, rb_favourite, pocket_*) aren't hub setting keys, so the hub silently ignores them; the show
+  works because the code defaults match. strobe_max_hz is 8 in hub_state (set earlier).
+
+Nov 28 -- UNREAL VISUALS v1: "abstract colour sculpture" (Michael's pick; Unreal + the room-twin project already on the
+  Zephyrus). twin/ney_sculpture.py (build + tests in away/unreal-sculpture/, 32 passed with a fake Unreal + beat_sender's
+  real packets): its own level /Game/Ney/NeySculpture, pauses the twin live link, listens on UDP 7700 (the beat feed),
+  40 additive fresnel shards in 10 groups = the 10 wave fixtures (/ney/fix), a core breathing with the sub, 5 lights in
+  virtual haze; drop lands = fracture (shards fly out, pull back in ~4 s), breakdown = melt (sink, stretch, purple),
+  blackout = dark. sc.demo(True) previews without the rig. NOT YET RUN IN UNREAL -- first run may need API fixes.
+  Rough preview render (maths only): scratchpad sculpture_preview.png / .gif.
+
+Nov 28 -- THE CHRISTMAS SHOW + TWINKLE (Michael: "separate from our current shows ... just for content and showing
+  friends/family"). The Max show engine with max_theme 'xmas' (hub_max THEMES): palettes red + green, candy cane,
+  gold, frost; grooves cascade / SNOWFALL (white flakes settle on the fixtures, beams drift down over 2 bars) / domino /
+  red-vs-green fight; breakdowns TWINKLE; drops gold <-> candy cane (white strobe hits on candy cane). Real white
+  allowed for this theme only (lamps: zone 'white'; heads: wbody = white LED; spots: open wheel). CALM twinkle
+  (max_calm): no song shape, no strobes, 60% brightness, beams still, spots never scan, colour every 2 phrases.
+  Start: bridge/tap_cmd.json {"mode": "xmasshow"} (powers heads + spots like the Max show) or {"mode": "xmascalm"}
+  (lamps only -- no fan noise). Hold 4 = off. The plain Max show always sends max_theme '' + max_calm off, so it never
+  comes back Christmassy; rainbow show + hold 4 untouched; not on the dial. Presets xmas_show.json / xmas_calm.json.
+  Tests: christmas 26, max 42, strobe guards 16, hub_modes 163, tap dial 268. Self-test 52 ok, 0 FAIL.
+  Backups *.bak-nov28-xmas.
+Nov 28 (live with carols) -- Christmas show tuned: red/green palettes only + candy cane (gold/frost out: "less yellow"),
+  'evergreen' palette added; strobes LOW (riser hits once a beat in its last 40%, a 1 s landing burst, then one hit a
+  bar for 4 bars); OPEN BEAMS (no gobos -- he liked it; the 4-dot gobo is still unidentified for the Max show,
+  bridge/gobo_test.json {"gobo": N} holds the spots on one to find it); every piece moves on the music's ONSETS
+  (bells, voices, hats -- carols have no kick), never a clock while music plays; loudness sets the level.
+  Christmas tests 36. Backups hub_max.py.bak-nov28-xmas2/3.
+
+Nov 29 -- UNREAL: sculpture v1 ran on the Zephyrus (48 actors, demo OK after the import fix); v2 (glass, real lights,
+  beams, physical shatter, orbit) built; Michael: "blobs, not light cathedrals" -> NEW direction: twin/ney_cathedral.py
+  (away/unreal-cathedral/): its own level /Game/Ney/NeyCathedral, 10 spot-light COLUMNS (one per wave fixture,
+  zig-zag down a nave) in thick volumetric haze leaning into pointed arches; build (breakdown + rising level) = SPIRE;
+  drop = FLOOD + rose window; breakdown fades; glossy Lumen floor; walking camera. 22 tests with a fake Unreal.
+  Not yet run in Unreal. Console: py import ney_cathedral as nc; nc.demo(True). Tuning: light_gain / haze / exposure.
+2026-11-29 evening | ROLLY DESK RECAL + show fixes | Head 4 walk-around (lean 30/60/75) -> new node zones (couch 70, room/
+  projection/fan 60, Spot 1 side 40) applied by Michael (away/rolly-recal/apply_rolly_zones.py). Spot 1: live node had max
+  lean 85 (local copy said 30 -- stale); now 55 toward the UV tapestry centre (az 205-226), 30 elsewhere
+  (apply_spot1_centre.py -- check Michael ran it). UV aim Spot 1 = az 215 lean 54 (tap_switch, hub_modes, hub_max,
+  rig_control, hub_state, SCAN_CENTRE). Clouds + balloons moved. Wave order: Floor Shade <-> Play swapped (CHASE_SEQ).
+  Gobo 16 BANNED (hub_max, hub_modes, tap_switch). Max show: lamps outside the wave (Behind Desk) = base-colour wash.
+  Jarvis presence bug: an rig_control restart mid-presence lost the lamp restore (Behind Desk) -- fix pending.
+  NEXT: Spot 1 high-angle walk-around (open walls/art, cap only seats/screen/fan); gradient floor lamp (10 segments);
+  bring back the heads-only rainbow; colour engine v2 (preview first); audio input was -45..-60 dB tonight.
+2026-11-29 late | THE REBUILD, stages 1-4 done (Michael, live, piece by piece) | HUES: cascade, domino (slowed), fight
+  (+ rainbow pairs), waterfall (favourite); calm glide (LAMP_SMOOTH: rise 0.25 / fall 1.2 s / floor 0.45, cascade every 2nd
+  kick, colours held 2 bars). HEADS: steady 60% (headaches -> no pulsing / strobes), colour every 2 bars, no orange; new
+  pieces waterfall_rev, curtain (14 s), ballyhoo (12 s), tiltwave, circles, sweep, rb_fade + rb_steps (unison) -- all in
+  the rotation; hand-off needs aims (todo). SPOTS: gobos per manual (keep g2 wagon wheel, g3 zig zag, g4 spots, g6, open;
+  ban g1, g5, all shakes), CIRCLES primary + 2-bar gobo flourishes, slow gobo spin per section, steady 0.85, wheel turns
+  only in the dark (no yellow flashes), no rainbow scroll, held on the UV tapestry in tests (fan). PAIRS: no clash (2
+  colours at a time, rainbow = 2 neighbours), spots wear their neighbouring Hue's colour, Hues keep old greens. Palettes:
+  neon pairs (pink/cyan, purple/green, watermelon, purple/pink, red/blue, green/cyan), mono (no white), UV, rainbow;
+  fire/ice off; a palette holds 3 sections. No music = calm glow. Tools: max_solo, max_lock ('groove' = demo, no audio),
+  bridge hub_setting, gobo_test / spot_test. 127 Max-show tests. NEXT: everything together (groove demo, then music);
+  spot high-angle walk-arounds (Spot 2 chair + fan zones); hand-off aims; gradient floor lamp; Head 4 <-> Spot 1 flip.
+
+Nov 30 ~3:00pm  Max show: PARK_DARK -- heads/spots whose light is not in use (moments, max_solo, spot tests) park instead of swivelling/sweeping in the dark (hub_max + hub_dmx fx freeze). Spot sweeps lower: SCAN_LEAN Spot 1 46-55 (was 20-55), Spot 2 72-80 (was 60-80) -- both at their node caps; Spot 1 eases under its 260+-30 zone. Swivel2 live (snares swivel, full motor speed, wider poses, 14 deg nods). Tests 144/0. Backups *.bak-nov30-park.
+
+Nov 30 ~3:15pm  Spot sweeps reworked (Michael: "vertical and horizontal ... stagnant ... spinning gobos while sweeping"): per section the spots cycle h (side to side, open circle) / v (full up-down on a heading clear of the capped zones, spinning gobo) / x (figure-8, spinning gobo). Tilt ranges back to full: Spot 1 15-55, Spot 2 60-80 (fan / chair). Sweeps faster (12->6 s per swing, 4->2 s per up-down). Tests 147/0. Backups *.bak-nov30-sweeps.
+
+Nov 30 ~3:35pm  Spots: DUELS + intentional sweeps (Michael: "switchy ... broad sweeps that look more intentional ... duels/battles as the centerpiece"). SPOT_PROG in 16-bar blocks: h / duel / x / duel / v / duel. Duel = every 2 beats one spot attacks (200 deg/s swing to a new pose, own colour of the pair), the other holds; last bar of each section both CLASH on the UV tapestry. Sweeps: eased swing with a pause at each end, steady height in h; x = figure-8 locked to the swing. No gobo flourishes; spot colours hold a section. Duel sections always include the spots. hub_dmx hold.deg_s + hold.pan. Tests 156/0. Backups *.bak-nov30-duel.
+
+Nov 30 ~3:50pm  Spots v3 (Michael: sweeps + duels "leave something to be desired" -- too high, timid/slow, not locked to the music): hub_max aims the spots itself every frame (SPOT_GEOM, SPOT_BEAT_AIM): h = one crossing per BAR pausing on the downbeat at the lowest allowed tilt; x = same, arcing up mid-swing; v = see-saw down on 1+3 / up on 2+4; every kick pops the beam up 9 deg; duel = Spot 1 strikes on kicks (1+3), Spot 2 answers on snares, flat out (400 deg/s), golden-ratio jumps across the full range; clash on the last bar. hub_dmx hold deg_s up to 400. Tests 156/0. Backups *.bak-nov30-beatspots.
+
+Nov 30 ~4:15pm  Spots v4 (Michael: "too fast and aggressive ... only horizontal, not vertical"): one crossing every 2 bars (SPOT_CROSS_BARS), path speed <200 deg/s, glide 180 deg/s, no kick pops on sweeps; tilt always moves: h = wave (rise+fall per bar), x = arc, v = up/down per bar with a 25 deg drift. Duels unchanged. Spot 2 vertical is only 60-80 (fan / chair). Tests 166/0. Backup hub_max.py.bak-nov30-calmsweeps.
+
+Nov 30 ~4:40pm  Duels OUT (Michael: "don't love duel mode ... the premise of TAKING TURNS and NOT ALL LIGHTS ON ALL THE TIME" -> both). RELAY: grooves + builds pass the show between groups every 4 bars (lamps / heads+spots / heads / lamps+spots / spots / lamps+heads), 0.6 s linear fades, never all at once; full rig only in drops (breakdown/calm as before). SPOT TURNS: one spot at a time, 2-bar turns, each turn one crossing starting where it parked; the resting spot dark + frozen. SPOT_PROG h / x / v. Tests 162/0. Backup hub_max.py.bak-nov30-relay.
+
+Nov 30 ~9:40pm  PROJECTION: Shape Mapper rebuilt in "Ney - Sacred Geometries Push Visualizer.32.toe", full-screen on the projector (TD display 0, 1280x800); test grid checked by Michael ("pretty much"). BREATHING WALL built (Projection/build_breathing_wall.py -> /project1/breathing_wall/out1): soft bulge + shading on a slow plaster texture, one breath per 4 bars from beat_sender OSC 127.0.0.1:7701 (tempo/level/kick/colour, all lagged; no flicker), else an 8 s violet breath. Mapped as a full-frame quad "Breathing wall"; editing overlay hidden. Hub was off (tap_colour_blue look) so it runs on the silent fallback. NEXT: Michael feedback; portal needs the 3 measurements.
+
+Nov 30 ~9:55pm  PORTAL v1 (Projection/build_portal.py -> /project1/portal/out1): off-axis ray-traced box tunnel behind the wall (12 m), pink/cyan rings drifting toward the viewer (1 ring a bar with tempo; kick brightens), nebula heart at the end, thin neon edge round the opening. Shares breathing_wall/oscin. Mapped as quad "Portal" (Breathing wall shape hidden, kept). Geometry = GUESSES (2.4x1.5 m picture, eye 3 m back, 0.25 m below centre) until Michael measures. Shape Mapper fix: stage top expr parent().op(show_overlay) (was black).
+
+Dec 1 11:50am  Daily check: 11:35 selftest had 2 FAIL, both TEST-side after the Nov 30 changes: spot_level scan range (Spot 1 now sweeps 15-55 by design -> test updated) and the christmas "all three palettes" check (unseeded random, flaky -> seeded). Rerun 11:47: 52 ok, 2 warn, 0 FAIL. Overnight runs.csv: hourly ok, backlog empty. Backups *.bak-dec1.
+
+Dec 1 ~12pm  Michael SWAPPED Spot 1 <-> Head 4 on the rolly desk (power strips in). NEEDS: Spot 1 calibration (mark the gray couch, replace the interim 55 cap / 260+-30 zone), recheck Head 4 zones + Spot 1 UV aim; Spot 2 fan mark. Spaceship (UFO) mirror ball arrived -- hangs tomorrow (nylon line). Totem bulb test (Hue color lamp 1 in the totem) coming up.
+
+Dec 1 3:06pm  Spot 1 calibrated at its NEW rolly-desk spot (aim_saves): gray couch line of sight at lean 90 (az 267), studio chair az 121 lean 85.5, picture top-left az 191 lean 65, top-right az 150 lean 72. Paste script away/rolly-recal/apply_spot1_full.py (max 84, chair zone 101-141 max 75, picture zone 139-205 max 62) -- Michael runs it. Hub Spot 1 sweep ranges to follow once applied. Aim mode off.
+Dec 1 3:10pm  apply_spot1_full.py APPLIED by Michael (node: Spot 1 max 84, chair 101-141 max 75, picture 139-205 max 62). Show updated: SPOT_GEOM[4] c250 amp110 lean 15-78, caps chair 73 / picture 60, v headings 250/300/335/230; hub_dmx SCAN_LEAN/CAPS/V_AZ to match. Tests pass (spot-level 13, max 162, xmas 36, dmx 16). Live on the next hub start. TODO: Head 4 quick recheck (its 185+-35 zone was for Spot 1 old position), Spot 1 UV aim.
+Dec 1  TOTEM BULB TEST: Hue color lamp 1 inside the ColorKey totem -- Michael: "looks phenomenal". It is outside the wave order (gets the base-colour wash). Option: put it in CHASE_SEQ right next to Spot 2 (same totem). Lamp 1 is capped at 75%.
+Dec 1  WAVE ORDER: Hue color lamp 1 (inside the Spot 2 totem) added between Spot 2 and Head 3 (Michael asked): Head 1, Head 2, Floor Shade, Spot 2, Hue color lamp 1, Head 3, Top Lamp, Hue color lamp 2, Play, Head 4, Spot 1. hub_modes tests 163/0, max 162/0, xmas 36/0. Live on the next hub start. Backup hub_modes.py.bak-dec1-totem.
+Dec 1 ~4pm  Max show with the new setup (totem bulb in the wave, relay, spot turns, Spot 1 recal): Michael "It looks great". pocket_feel mixed saved into max_show.json.
+
+Dec 1 5:10pm  MIAMI VICE mode for GTA (Michael): setting max_pair (0 = pink + cyan) holds one neon pair through every part (calm/build/drop/breakdown; no white, no UV, no rainbow pieces); vice_show.json = max_palettes [neon] + max_pair 0; tap_cmd mode "viceshow" (powers lamps/heads/spots). max_show.json resets max_pair -1. hue_hub kinds + max_pair=int. Tests: max 164, tap 268, hub_modes 163, xmas 36, hub lock 2, ar 4. rig_control reloaded; hub restarted on new code. Backups *.bak-dec2-vice.
+Dec 1 5:38pm  Vice: Head 1 hit the projection wall during GTA -> new setting max_off_heads (list of head indices kept dark + parked); vice_show.json max_off_heads [0]; max_show.json resets []. Spot colour test (slot 97) cancelled mid-game -- spots still pink 82 / blue 37; Michael says they read PURPLE: test wheel slots 97 / 112 for cyan when he is free. Tests max 165, xmas 36.
+Dec 1 5:50pm  Vice: Head 1 back IN the show but HOLDS its UV-tapestry aim (Nov 18 save pan 5908 / lean 46) via new setting max_hold_heads {index: [pan16, lean deg]} (hub_dmx honours pan16). max_off_heads []. NOTE: hand-off HANDOFF_AIMS maps az/540 to u, but hub_dmx u is a fraction of the head pan WINDOW -- use pan16 when hand-off is calibrated. Tests max 166, xmas 36.
+Dec 1 6:05pm  GAMING for Vice (Michael: "less is more, screen is the focus, more audio reactive"): setting max_game -- lamps rest at 0.12 and SWELL with the game hits (rise 0.06 s, fall 0.7 s; loudness-scaled), heads only on hits > 0.5, spots only > 0.75 (one at a time via spot turns), no relay. vice_show.json max_game true; max_show.json false. Tests max 170, xmas 36.
+Dec 1 ~8pm  Betopper LM0740D MKII: "will ship soon" notification (ordered Nov 27, est. arrival Dec 14-21).
+Dec 1 11:20pm  Vice OFF -> Movie scene for TV. BUG fixed: the Movie scene left dmx_pattern "max" (the Vice engine kept running) -> tap_switch movie branch now sets dmx_pattern "normal". Tap tests 268/268, rig_control reloaded. Movie lamps follow the Scarlett loopback 5+6 (music_ch) in the dreamy vibe.
+Dec 2 12:36am  "Dim the lights": new tap_cmd {"mode": "dimNN"} (dim35 / dim100) = brightness like the dial (tap_switch dim_cmd + read_cmd accepts dim*). Applied dim 35%. Tap tests 268/268.
+
+Dec 2 11:46am  Daily check: 11:36 selftest 52 ok, 2 warn, 0 FAIL (new warn: head relay "no lamp beside head 1" -- relay mode only, not the Max show). Overnight runs.csv: ok, backlog empty.
+
+Dec 2 11:10pm  ZONES (Michael): totem bulb (Hue color lamp 1) moved into zone 1A with Top Lamp + Hue color lamp 2, paired with Head 3 + Spot 2; 3A = Behind Desk only. Updated hub show_zones + chase_lamps (head 3), tap_switch ZONES_DEFAULT; bridge hub_setting allowlist + show_zones, chase_lamps. Tap 268/268, hub_modes 163.
+Dec 3 1:10pm  Michael: "turn the heads and Hues back on" (Vice gaming kept them low/dark) -> max_game false (full Miami Vice show, pink+cyan, heads moving; Head 1 still holds on the UV tapestry). bridge hub_setting allowlist + max_game, max_pair.
+Dec 3 3pm  GAMING v2 (Michael: "we could be doing more"): lamps rest 0.3 -> 0.95 on hits (was 0.12 / 0.75); heads + spots stay ON at 30% (moving; one spot at a time) and swell to full on hits (thresholds 0.35 / 0.55, was 0.5 / 0.75). Still no strobe, Head 1 holds the UV tapestry. Not switched on (full Vice running). Tests max 170, xmas 36.
+
+Dec 4 11:46am  Daily check: 11:36 selftest 52 ok, 2 warn (Health Sync not set up; head relay warn = dmx_pattern max, expected while Miami Vice runs), 0 FAIL. Overnight runs.csv ok, backlog empty.
+
+Dec 5 11:46am  Daily check: 11:35 selftest 52 ok, 2 warn (same two), 0 FAIL. Overnight runs.csv ok, backlog empty.
