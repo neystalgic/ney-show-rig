@@ -20,7 +20,7 @@ assert b.tick(T(9, 50, 13), done, False, act) == 'sunrise' and b.tick(T(10, 0, 1
 assert b.tick(T(10, 45, 14), {}, False, act) is None       # too late for sunrise
 # run_steps sends xy + brightness, never sleeps for real here
 sent = []; b.run_steps(b.SCHEDULE['night'][2], sleep=lambda s: None, put=sent.append)
-assert sent[-1]['dimming']['brightness'] == 12.0 and sent[-1]['color']['xy'] == {'x': 0.69, 'y': 0.30}
+assert sent[-1]['dimming']['brightness'] == 12.0 and sent[-1]['color']['xy'] == {'x': 0.22, 'y': 0.09}
 assert b.is_plug({'metadata': {'name': 'Head 1'}, 'dimming': {}}) and not b.is_plug({'metadata': {'name': 'Couch lamp'}, 'dimming': {}})
 print('brain tests passed')
 
@@ -44,7 +44,7 @@ fd.B['hue'] = lambda m, p, b=None, timeout=5: {'data': []} if m == 'GET' else {}
 assert set(looks.looks()) <= set(fd.pi_looks()) and 'breathe' in fd.pi_looks()
 assert fd.run_look('rainbow') == 'Rainbow breathing, every lamp in sync.' and fd.FD['look'] == 'rainbow'
 t = fd.engine().thread
-assert fd.run_look('morning') == 'Morning blue.' and sent[-1]['dynamics']['duration'] == 8000
+assert fd.run_look('morning') == 'Morning purple.' and sent[-1]['dynamics']['duration'] == 8000
 t.join(1.0); assert not t.is_alive()
 g = fd.FD['gen']; assert fd.run_look('show') is None and fd.FD['gen'] == g and fd.FD['look'] == 'morning'
 out = fd.pi_ask('red night light'); assert 'night' in out.lower(), out

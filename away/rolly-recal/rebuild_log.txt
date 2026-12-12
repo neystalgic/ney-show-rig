@@ -1,0 +1,45 @@
+HUES: cascade = cool (Michael). Palettes: fire+ice off, orange/blue off, mono no white.
+HUES: domino = dope after slowing (DOM_SP 0.6, DOM_TAIL 4.0)
+HUES: fight = epic; no orange/blue (red/blue neon pair removed, rainbow fight pairs fixed); all pieces in rainbow too
+HUES: rainbow fight = incredible
+HUES: waterfall = spectacular. Behind Desk in the wave: NO (opposite side of the room) -- stays the base-colour wash
+HUES STAGE DONE (Michael: love it; waterfall favourite; flows fight->waterfall well). Builds/drops: Michael's music will carry them.
+NOTE: Michael's favourite = Waterfall (don't lock it; keep in mind)
+HEADS: waterfall ok but NOT in rainbow (rainbow = heads in sync). Done in code.
+HEADS: waterfall reverse = awesome
+HEADS: curtain = love it; slowed to 4 bars
+HEADS: curtain = perfect at 14 s; colours: curtain changes when closed, others every 2 bars
+HEADS: curtain colour-on-close = perfect. Next: ballyhoo (12 s figure 8s, mirrored pairs)
+HEADS: ballyhoo = chill + professional
+HEADS: tilt wave = nice but similar to the waterfalls
+HEADS: circles = great (stand-alone)
+HEADS: sweep = great; Michael wants a 'pass the light' hand-off piece
+HEADS: rainbow fade (unison) = great
+HEADS: rainbow steps (unison) = awesome. HEADS STAGE DONE.
+SPOTS: gobo rotation (wagon wheel slow CW, rot 180) on the UV tapestry = neat (photo)
+SPOTS: colour wheel rainbow scroll (color 185) = awesome
+SPOTS: focus pull = subtle on this gobo (light touch only). Built in: gobo spin per section + rainbow scroll + riser focus
+PAIRS heads+hues: Hues too flickery -> LAMP_SMOOTH (rise 0.12 s, fall 0.7 s, floor 0.3)
+PAIRS: heads too fast -> slow drift (DRIFT_S 18) in pieces w/o own moves; palettes hold 3 sections
+PAIRS: no clash (rainbow = 2 neighbouring colours; Hues hold colours 2 bars in step with heads); Hues calmer (cascade every 2nd kick, floor 0.45, fall 1.2 s)
+PAIRS heads+hues: 'the lights look nice rn' (after no-clash + calm Hues)
+COLOUR: one shade of green (GREEN 0,1,0.12) across rainbow / neon / mono
+PAIRS heads+hues: DONE ('dope')
+HUES: back to previous greens (neon 0,1,0.2 / mono 0,1,0.25); spots+hues colours 'far out of alignment' -- asked Michael
+PAIRS hues+spots: 'dope' as is (spots wear neighbouring lamp's colour, Hues old greens). DONE
+SPOTS: open-beam circles every other section (Michael loves them)
+SPOTS: circles primary; gobos = 2-bar flourish at end of every other section
+COLOUR: neon pairs + watermelon (green/pink), purple/pink, red/blue (back), green/cyan; heads never orange (red/yellow instead)
+SPOTS: wheel only turns while dark (dip 0.25 s, travel 0.45 s) -> no yellow flashes; cyan -> blue slot
+SPOTS: no wheel scroll in rainbow sections (it split colours) -> solid
+PAIRS heads+spots: DONE ('much better'). ALL TOGETHER next (groove demo)
+ALL: groove demo = pretty clean. Builds/drops: Hues glide too (fall 0.55 s, floor 0.3). Switching to music.
+SPOT 2 (Nov 30, Tap Dial): chair az184/l86, screen limit az218/l68, fan clear all round l60 -> node max 80 + zone 172-242 max 66 (apply_spot2_zones.py, Michael runs); hub SCAN_LEAN Spot 2 = 60-80
+SPOT 2 node zones APPLIED by Michael 11:48 (max 80, zone 172-242 max 66)
+SPOT 1 marks: chair az121/l86, proj wall az151-192 at l75, gray couch az260 blocked by Head 4 -> interim node max 55 (apply_spot1_interim.py); full open after the swap
+SPOT 1 interim APPLIED 11:55 (max 55, 40 toward Head 4)
+SPOT 2: sweeps ~full circle (amp 175), eases up under its studio/screen zone (hub SCAN_CAPS 64)
+COLOUR: pink/cyan weighted 4x among neon pairs
+REACTIVE v2 (Nov 30): head nods on kicks (6 deg, steady brightness), drift + spot spin/sweep follow the energy, drops punchier Hues (fall 0.45, floor 0.25)
+REACTIVE v3: Hues follow song loudness (dyn), nods 10 deg + snare pan nudges 6 deg, MOMENTS (40% of groove sections: lamps/heads/spots/pairs, 1.2 s fades)
+REACTIVE v4: swivels (hold pose, snap ~240 deg/s on accented kicks, mirrored pairs) + pocket_feel 'mixed' (every kick from the detector, clean snares) + pocket_feel added to hub kinds (was silently dropped)

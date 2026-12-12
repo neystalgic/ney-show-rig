@@ -1,0 +1,35 @@
+BETOPPER LM0740D MKII (7x40W pixel-mapping head + RGB ring) -- BRING-UP PLAN   (prepared Dec 9; arrives THURSDAY Dec 10)
+=======================================================================================================================
+
+WHAT WE KNOW (online manuals, Dec 9)
+  - 7 x 40W RGBW 4-in-1 LEDs, each controllable on its own (pixel version); RGB LED ring on the MKII (marketing; no manual
+    online mentions its channels yet).  Zoom 4.5-45 deg.  Pan 540 deg, tilt 270 deg.  CCT 2800-8500K.
+  - Pixel version DMX modes: 23 / 35 / 51 channels (LM0740D manual, section 6.1). THE CHART ITSELF IS NOT ONLINE --
+    the manual says "refer to the DMX chart in the full manual" -> it should be in the box.
+  - Power ~350 W (Betopper sheet) -> its OWN outlet, not daisy-chained; no smart plug yet (Hue restock hoped for over the
+    holidays) -> until then it stays powered at the wall: the show keeps it dark (dimmer 0) when it isn't in use.
+  - Menu: LCD + MENU / UP / DOWN / ENTER: DMX address 001-512, channel mode, pan / tilt invert, motor reset, factory reset.
+
+CLOSEST REFERENCE CHART (Betopper LM0740 Mini, 18CH STANDARD -- NOT the pixel modes; for orientation only)
+   1 Pan   2 Pan fine   3 Tilt   4 Tilt fine   5 P/T speed   6 Dimmer
+   7 Strobe: 0-3 closed | 4-103 strobe | 104-107 OPEN | 108-207 pulse | 208-212 open | 213-251 random | 252-255 open
+   8 Red  9 Green  10 Blue  11 White  12 CCT  13 Colour macro  14 Zoom  15 Zoom rotation  16 Effects  17 Effect speed
+   18 Reset / sound / auto (240-244 motor reset, 245-249 sound, 250-255 auto -- the show NEVER sends these)
+  The pixel modes will most likely be: the same pan/tilt/speed/dimmer/strobe/zoom block + R,G,B,W for EACH of the 7 cells
+  (7 x 4 = 28) + ring channels.  51CH probably = every cell + the ring in full; 35 / 23 = grouped versions.
+
+PLAN
+  1. THURSDAY (Michael): unbox, photograph the DMX CHART pages of the manual (all modes) + the menu page; send them.
+  2. Claude: turn the chart into the fixture profile (channel map), pick the mode (likely 51CH for full pixel + ring
+     -- DMX budget: 4 heads x14 + 2 spots x17 + 51 = 141 of 512, pixel bars later ~100 -> fine).
+  3. Set the address on the head: 141 (in use: Head 2 15-28, Head 3 29-42, Head 4 43-56, Head 1 85-98, Spot 1 101-117,
+     Spot 2 121-137; the laser bar is planned at 57). 141 + 51 channels = 141-191. Pixel bars later: 201 and 251.
+  4. Node (safety, on the Zephyrus): add the new fixture type -- pan 540 / tilt 270, its own lean cap + no-go zones
+     (START DIM + HIGH: tilt cap 30 until calibrated), strobe channel locked to OPEN, reset / sound / auto channels locked
+     to 0, nothing passes until calibrated.  Michael deploys it the usual way (paste / kit script).
+  5. Hub: MKII in the Max show -- its own fixture kind: wave slot, pixel cascades across the 7 cells, the ring as an
+     accent, the neon pair across its face; disco moments (zoom tight 4.5 deg onto the mirror balls = the best ball light).
+  6. Calibration with the Tap Dial (aim mode): straight up, the no-go zones (couches, studio chair, projection, fan, mirror),
+     then the ball aims.
+  7. Placement (backlog): on the totem where Spot 2 is now; Spot 2 moves to the white shelf with Head 2 (re-aim its balls /
+     UV / zones after the move) -- or a first test spot on the floor, tilted up, before anything moves.

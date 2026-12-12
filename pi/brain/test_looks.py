@@ -195,7 +195,7 @@ check('static bodies are copies (table safe)', L.STATIC['purple'][1]['dimming'][
 e3.run('breathe'); t = e3.thread; e3.stop(); t.join(1.0)
 check('stop() ends the loop', not t.is_alive())
 check('morning fades over 8 s like the Mac', L.STATIC['morning'][1]['dynamics']['duration'] == 8000)
-check('night red 12%', L.STATIC['night'][1]['dimming']['brightness'] == 12.0 and L.STATIC['night'][1]['color']['xy'] == {'x': 0.69, 'y': 0.30})
+check('night indigo 12%', L.STATIC['night'][1]['dimming']['brightness'] == 12.0 and L.STATIC['night'][1]['color']['xy'] == {'x': 0.22, 'y': 0.09})
 
 print('looks tests: %d passed, %d failed' % (len(PASS), len(FAIL)))
 sys.exit(1 if FAIL else 0)

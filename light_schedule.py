@@ -3,8 +3,8 @@
 # LIGHT SCHEDULE -- the daily rhythm (Nov 9): bed ~11 pm, up at 8 am, every day.
 #
 #   21:30  wind-down: lamps fade to warm candle light (2200 K, 35%) over 10 min
-#   23:00  night light: deep red, 12%; the moving heads park and power off
-#   08:40  morning: a 20-minute fade from deep night blue up to a soft sky blue, full at 09:00 (Nov 10)
+#   23:00  night light: deep indigo-purple, 12%; the moving heads park and power off (Dec 9: purple/indigo, not red)
+#   08:40  morning: a 20-minute fade from deep indigo up to a rich purple, full at 09:00 (Dec 9, was sky blue)
 #
 # It never interrupts a show: if the hub is running AND hearing sound, that step is
 # skipped (and logged). Otherwise it stops the hub / fades first, like the Siri looks.
@@ -75,19 +75,20 @@ def _ramp(lights, steps):
 
 def winddown(lights):
     # Nov 11: red, not amber (amber 'looks like shit'); starts 22:30, eases down toward the 12% night light
-    _ramp(lights, [(40, None, (0.69, 0.30), 60), (30, None, (0.69, 0.30), 600), (22, None, (0.69, 0.30), 600)])
+    # Dec 9: rich purple easing into indigo (Michael loves the Hue purples/indigos)
+    _ramp(lights, [(40, None, (0.27, 0.12), 60), (30, None, (0.25, 0.11), 600), (22, None, (0.23, 0.10), 600)])
 
 
 def night(lights, heads_off):
-    _ramp(lights, [(16, None, (0.69, 0.30), 60), (12, None, (0.69, 0.30), 120)])   # Nov 10: deep red ~12% (3% was too dark), not purple
+    _ramp(lights, [(16, None, (0.22, 0.09), 60), (12, None, (0.22, 0.09), 120)])   # Dec 9: deep indigo-purple ~12% (was red)
     heads_off()
 
 
 def sunrise(lights, minutes):
     secs = minutes * 60.0
-    # deep night blue -> dawn blue -> soft sky blue (Michael, Nov 10: soft blue mornings, full at 9 am)
-    _ramp(lights, [(1, None, (0.16, 0.10), 2), (12, None, (0.17, 0.15), secs * 0.30), (35, None, (0.19, 0.22), secs * 0.35),
-                   (60, None, (0.22, 0.27), secs * 0.35)])
+    # deep indigo -> indigo -> violet -> rich purple (Michael, Dec 9; full at 9 am)
+    _ramp(lights, [(1, None, (0.18, 0.07), 2), (12, None, (0.20, 0.08), secs * 0.30), (35, None, (0.24, 0.10), secs * 0.35),
+                   (60, None, (0.27, 0.12), secs * 0.35)])
 
 
 def _fire(name, s, lights, stop_all, heads_off, hub_busy):
