@@ -1,0 +1,23 @@
+SHOW STAND DESIGN  (started Dec 1, Michael: "get the design of the stand figured out completely before gig mode")
+Goal: one professional unit holding the heads, spots and the new LM0740D -- at home first, portable for gigs later.
+
+LOCATION: behind the BLUE couch, where the Spot 2 totem is now (the most space).
+WHAT WE ALREADY KNOW (dmx/Room Measurements.txt + dmx/safety/room_plot.json, Oct 30 - Nov 1):
+  - Floor behind the couch: 64 in from the mirror closet face to the couch back; the couch is 54 in long
+    (runs north-south), 28 in deep, faces east.
+  - Behind the stand: the MIRRORED CLOSET, 64 in long, floor to ceiling -> beams aimed west reflect back
+    into the room (mirror stays a no-go zone; on the plus side it doubles the rig visually).
+  - CEILING FAN: centred ~41 in out from the closet, over the middle of the couch's length, ~52 in blades
+    -> its circle covers almost the whole area behind the couch. A tall stand would hit the blades.
+  - Ceiling: 93 in ASSUMED (never measured). Fan blade height: NOT measured.
+  - Seated eyes on the couches: 24-48 in off the floor (the unsafe band).
+  - Papasan chair in the SW corner (south of the couch end); pouf behind the couch; front-door walkway
+    passes the couch's NORTH end (23 in gap to the kitchen counter).
+
+STILL NEEDED:
+  [ ] Ceiling height behind the blue couch
+  [ ] Fan: height of the blade tips from the floor (and blade span, if not ~52 in)
+  [ ] Totem: how tall it is now (top of Spot 2) and where it stands
+
+DESIGN DIRECTION (draft): a low, wide "goalpost" -- two uprights + a crossbar running along the couch back,
+fixtures at ~5-6 ft: above seated eyes, below the fan blades. LM0740D centre, heads in pairs, spots at the ends.

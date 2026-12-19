@@ -1,3 +1,25 @@
+THE REBUILD (Nov 29, Michael -- foundation before the new Betopper arrives; ONE THING AT A TIME, everything else dark):
+  1. Hues alone do cool things        (max_solo 'lamps'; pieces one by one with max_lock; gradient floor lamp -> 10 segments)
+  2. Heads alone                       (max_solo 'heads'; Max show must NOT be all strobing; bring back the heads-only rainbow)
+  3. Spots alone                       (max_solo 'spots'; Spot 2 range check; Spot 1 high-angle walk-around; gobo sections:
+                                        keep 8, 24 wagon wheel, 32 zig zag, 40, 48 spots -- banned 16, 56, 64, 80, 96)
+  4. Pairs: heads + hues, hues + spots, spots + heads   (max_solo 'lamps,heads' etc.)
+  5. Only then: everything together.
+  NEXT (Nov 30): the show WITH MUSIC (rotation back on, pink/cyan boosted -- right now palettes are locked to neon = pink/cyan
+    preview, max_lock 'groove'). Then: Head 4 <-> Spot 1 swap + mark the gray couch for Spot 1 (power strips), totem bulb,
+    gradient floor lamp, hand-off aims.
+  PROJECTION ILLUSIONS (Nov 30, Michael): PORTAL first (off-axis 'window into the wall', lined up for the couch) -- needs
+    3 measurements: picture W x H + bottom height; couch eye position (distance back, left/right of centre, eye height);
+    projector distance. Then the BREATHING WALL (he likes it). Later: edge-trace switches/doorframe/flag, virtual spotlight
+    hand-off from the real spots, projected balloon shadows. No op-art / flicker (headaches). Unreal cathedral deprioritised.
+  TODO (Nov 29, Michael: later): HAND-OFF calibration -- 8 aims by eye (each head pointing at the head before / after it,
+    node pan degrees at lean 45) -> HANDOFF_AIMS in hub_max.py. Hand-off stays out of the rotation until then.
+  DONE: the heads-only rainbow modes = rainbow fade + rainbow steps (unison), in the rotation.
+  TODO: Spot 2 + Spot 1 high-angle walk-around (Michael: "plenty more room to tilt down") -- give Spot 2 a STUDIO-CHAIR
+    zone and a CEILING-FAN zone (Nov 29: a straight-up hold went right into the fan = flicker), then raise the scan's 55 cap.
+  Tools: bridge task hub_setting (bridge/hub_setting.json {key, value}; max_* show keys only). No music = calm glow.
+  Each test: start it, ONE question, switch it OFF when done.
+
 RIG BACKLOG -- worked by the "Rig away loop" scheduled task while Michael is away
 =================================================================================
 How it works: each run takes the TOP task marked [SAFE] whose status is "todo", does
@@ -6,6 +28,27 @@ inside the away/ folder (one subfolder per task). Nothing goes live until Michae
 says so: he deploys from away/<task>/DEPLOY.txt.
 
 Status words: todo | in progress | ready for Michael | done | blocked (reason)
+SETUP MODE ENDED Nov 17 (auto-off back to 10 min). Was: idle auto-off OFF for heads + spots (head_power.json idle_min / spot_power.json
+  spot_idle_min = 100000). When he says setup is done, set both back to 10 (the *_normal keys).
+TOMORROW (Michael, Nov 16 night -- with him, not the away loop):
+  - Node page (192.168.1.80:7060): split "Heads (tap one to calibrate)" into two sections, MOVING HEADS 1-4 and FOCUS
+    SPOTS 1-2 -- heads and spots must read and act as independent groups. Then let him remove Head 3's 4 old zones.
+  - Find why Heads 3 + 4 strobed at 23:37 (calib "aim 4" right after power-up while Head 3 had node-page steering +
+    new avoid zones). Check node frames before anything moves again.
+  - Calibration: Head 3 (sweet tilt 7168 saved, chair + mirror zones added), Head 4, Spot 1, Spot 2 (UV tapestry aim).
+  - Tap Dial v4 is live (exact layout in tap_switch.py header). Dial = fill volume via CC 104 ch16: Michael maps it
+    once in Ableton (Cmd+M, click the fill track's volume, turn the dial, Cmd+M).
+  - Light show modes for button 4 -- design with Michael.
+TOMORROW BEFORE WORK (Michael, Nov 17 night):
+  - Re-aim Head 1 at the UV tapestry (Tap Dial aim mode, fixture 1) -- it can sit better on it.
+LATER (Michael, Nov 17 after calibration):
+  - Spots: calibrate more targets than the UV tapestry (gobo spots on walls/clouds) -- Tap Dial aim mode
+    (bridge/tap_aim.json {"fixture": 5|6} + calib nodeaim) is the way: Michael steers, button 3 saves.
+  - Chair zones: Head 1 "Above studio desk" and Head 3 "Mountain tapestry" sit inside the studio-chair no-go zones,
+    so shows land higher. Only narrow those zones if Michael confirms the beam is clear of the chair.
+  - Head 2 "Mountain tapestry" (lean 72) is capped by its old az-92 zone (lean 64) -- relax only if he says so.
+LIGHT SHOW PRINCIPLE (Michael, Nov 17): each GROUP in sync (all lamps together, all heads together, all spots
+  together), groups independent, each adding to the show in its own way. Zone rainbows (wave/loop...) are the exception.
 NO VOICE ON BUTTONS (Michael, Nov 16: "I never want to hear the Jarvis voice when hitting a button"): buttons,
 pads and plugs never speak (spot_power.json fan_reminder = false). Jarvis talks only when spoken to.
 TESTING RULE (Michael, Nov 14: "I want everything tested... I don't want to waste time with broken loops"):
@@ -222,3 +265,67 @@ J5. [SAFE] ready for Michael (plan + checker + tested Nov 15, see away/shortcut-
 - [MICHAEL] Turn on "allow all domains" so Claude can SSH to the Pi directly.
 - [MICHAEL] Review + deploy anything marked "ready for Michael".
 - [MICHAEL] Sacred line visual: watch it, say which forms/colours/timing to keep.
+
+DONE Nov 18 (tune live with his songs): GLITCH REACTION (Michael, Nov 18: react to the glitches in my music -> sentience). Detect stutters / repeats,
+  dropouts (sudden silence < 0.3 s), bitcrush / noise bursts, spectral jumps across every band at once -> a rare,
+  deliberate response (freeze, one fixture 'notices', an off-palette flicker). Offline tests with synthetic glitches.
+LASER BAR: cheap Amazon one from college, on the counter aimed at the big RED VELVET BLACKOUT CURTAIN (not the
+  tapestry). Model / DMX unknown -- Michael will look. Beams above seated eye level, nothing shiny in the path.
+LATER (Michael, Nov 18): UNREAL visuals on the projector -- build on the rainbow show (same colours, the bands +
+  hits feed), "improve upon it with Unreal". Projector not on yet. [MICHAEL]
+LATER: chase v2 -- snares light a head somewhere else while kicks walk the zones (asked, not confirmed).
+TONIGHT (Nov 18): first live glitch test with his song -- watch for false triggers (thresholds tuned on synthetic
+  audio only); pkill -f beat_sender.py once so Unreal gets the new /ney addresses; Zephyrus Ethernet IP (ipconfig)
+  -> beat_sender.json target instead of zephyrus.local.
+DONE Nov 18 21:05 (hub lock + zombie exit + show check): hub start race -- 'New code' self-restart + rig_control launch at the same time ->
+  'Address already in use' and a hub that runs but never answers. Also scene rshow once returned without launching
+  the hub (20:33). Make launch_hub refuse when a hue_hub.py is already running/starting; rshow verifies the hub
+  answers within 20 s, else hub_restart. Then: Ableton LIGHTS track (IAC ch 10) live test + track-delay calibration,
+  DMX delay so heads land with the lamps, and record the video.
+
+WHEN THE NEW HEAD ARRIVES (ORDERED Nov 27, Betopper LM0740D MKII 7x40W pixel-mapping head, $249 all-in):
+  - Spot 2 moves to the white shelf with Head 2 (fits, they don't hit -- checked by Michael). Non-slip pads / strap it.
+    Recalibrate Spot 2 + ADD THE STUDIO-CHAIR NO-GO ZONE + re-aim its UV on the tapestry (UV_AIMS / SCAN_CENTRE 5).
+  - The new head goes on the totem where Spot 2 was; it takes Spot 2's slot in the wave order (chase_seq).
+  - Need its DMX chart (pixel mode: 7 cells + halo ring); new fixture type in hub_dmx + node; own lean caps / no-go
+    zones (bright -- start dim); 5th smart plug for hold 2; next free DMX address after the spots.
+  - Max show: cascades inside its 7 cells, neon pairs across its face.
+  - POWER (Nov 29, Michael): 2x POWSAV 18-outlet surge strips ($17 each, 2100 J, ETL) go one on EACH SIDE OF THE GRAY
+    COUCH (rolly desk corner: Head 4 + Spot 1 + Floor Shade lantern). When the new head arrives, move one of the old
+    strips behind the WHITE SHELF (Spot 2 + Head 2). The new head is ~350 W -- give it its own outlet, not daisy-chained;
+    check what else shares that wall circuit. Mac / Scarlett / projector stay on plain (non-smart) outlets.
+  Nov 28: compared vs LM1915P + LM3715R (full Betopper specs) -- KEEPING the LM0740D MKII (7 lenses = big sibling of
+  the LM70S heads, balanced 3000 lm, tight 10-30 deg zoom, rotating kaleidoscope lens plate; pixel version 32/114 CH,
+  350 W, 6.5 kg).
+NEXT (Nov 28, Michael): Unreal, very simple -- run twin/ney_sculpture.py once, sc.demo(True), send any red Output Log
+  lines. Small steps between GTA + music.
+  Nov 28 00:40: Michael confident -- KEEPING the LM0740D MKII (final). Ships in 10-15 business days: about Dec 14-21.
+
+FUTURE (Nov 29, Michael: "something we could work towards, not dire now"):
+  - Pair of Betopper LW2418 RGBWA+UV pixel wash bars: one behind the studio desk (dim/calm in studio-work scene),
+    one behind the gray couch (aim at the wall) -- cascades bounce between them. Check pixel-section count + fan noise.
+  - Wireless DMX sets for the totem + bars. Ceiling ring = DMX pixel tape (cheaper than Hue strips) someday.
+  - Soon: UFO + moon mirror balls (save spot aims for each; drop / featured moments; keep off the projection wall,
+    moderate level), 1-2 more UV tapestries (place where the spots' UV can reach; re-aim UV_AIMS).
+
+STANDING (Nov 30, Michael, repeated): NO HAZER / FOG / HAZE of any kind -- they smell and the apartment would reek. Never suggest one. Design every look for a NO-HAZE room: light reads on walls, ceiling, tapestries and art (washes, gobos, projected shapes), not mid-air beams.
+
+TOMORROW (with the Head 4 / Spot 1 swap): Spot 2 FAN MARK -- aim mode on Spot 2, Michael points at the fan edge, button 3 saves; then open Spot 2 SPOT_GEOM lo below 60 away from the fan (more vertical in the sweeps).
+
+ABOUT MICHAEL (Dec 1, Michael: "I've told you this before and told you to remember it"): birthday MAY 6, born 10:35 am in St. Louis, Missouri (year ~1999 per the health report). Chart (computed, 1999): Taurus sun, Cancer rising (~24 deg), Capricorn moon (if 1999). Check this file before asking him again.
+
+SOMEDAY (Dec 1, Michael): lighting + VJ GIGS as a side hustle -- NOT started; first design the SHOW STAND completely (heads + spots + LM0740D in one professional unit, home first, portable later). Gig mode (no Hue/Pi, mixer line-in, quick venue no-go zones), insurance, power math, laser variance, portfolio videos all wait until the stand design is done. Also: ILDA laser drawn by TD with the projector blacking out where the laser draws (future idea).
+STAND DESIGN (Dec 1): location = behind the BLUE couch, where the totem (Spot 2) stands now -- the most space. Next: measurements there.
+
+PLANNED GEAR (Dec 2, Michael -- do not drop): a SECOND TOTEM for the 2nd LM0740D MKII, beside / behind the studio desk (ColorKey LS6 ~$250 / LS8 ~$270). Full list: 2nd MKII $249, 2nd totem, 2x LW2418 pixel bars ($146 each), wireless DMX (~$77), show stand behind the blue couch (ADJ LTS50T ~$270), 5th smart plug, mirror ball motors; laser later. Budget from Reverb (repriced): ~$1,175.
+
+CONTINGENCY (Dec 3, Michael thinking ahead): the LM0740 MKII PIXEL (US/CA) sold out after Cyber Monday; his own is already ordered. If no 2nd pixel MKII when it is time: 1) standard (non-pixel) MKII as a mirror partner (one colour across its face), 2) wait for a restock / watch other sellers + used, 3) a deliberately different partner fixture (LM1940 ~$559 is ~800 W -- likely overkill). Show software treats fixture 2 as a single-colour partner either way.
+DECISION (Dec 3, Michael): the 2nd moving head must be an EXACT match (LM0740 MKII pixel, same capabilities) or NOT AT ALL. If none is available when it is time: no 2nd head and no 2nd totem -- instead 2 LW2418 pixel wash bars mounted professionally behind the couch and behind the studio desk, and the MKII is THE STAR of the show.
+Confirmed (Dec 3): pixel bar #1 behind the GRAY couch (it sits along the south wall -- clean wall to wash), bar #2 behind the studio desk.
+Vision (Dec 3, Michael): bars = rainbow washes + individual section control + light the dim parts of the room -> a full 360 experience; the MKII the star. Idea: in rainbow sections the bars run a full 8-section gradient (an exception to the 2-colours-at-once rule -- ask Michael first); other palettes keep the pair.
+DECISION (Dec 3, Michael): the 2-colours-at-once rule is LIFTED for the rainbow part of the show (the rule exists to keep things in sync / cohesive) -> pixel bars may run full rainbow gradients in rainbow sections. LW2418: 2 kg net, 120 W, 8 pixel zones, 30 deg; LENGTH not found online yet (check the listing spec / manual).
+ABOUT MICHAEL (Dec 3): birth YEAR confirmed 1999 -> May 6 1999, 10:35 am, St. Louis MO. Chart: Taurus sun 16, Capricorn moon 22, Cancer rising 24 (whole-sign houses from Cancer).
+
+PLAN (Dec 6, Michael): exactly TWO LW2418 pixel bars (no room / no need for 4) -- behind the gray couch + behind the studio desk. Elektron bundle: $800 offer received, his floor is $850. Leftover after 2 bars (~$447 at $850) to be strategized: wireless DMX, MKII smart plug, mirror-ball motors, save toward an exact 2nd MKII (+ totem) if one appears, graphics laser later.
+Dec 6 (Michael): wireless DMX NOT essential; mirror-ball MOTORS not needed (the spinning gobos on the balls look good). Pixel bar behind the gray couch -> on a STAND (the couch sits flush to the wall, no room to uplight from the floor): e.g. Chauvet CH-06 T-bar tripod ~$75 (9 ft max, 50 lb, 39.5 in bar) + a clamp for the bar bracket.
+Dec 6: the studio-desk bar needs a stand too -> 2 stands (CH-06 ~$75 each + clamps).

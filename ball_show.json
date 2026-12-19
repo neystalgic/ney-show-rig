@@ -1,0 +1,15 @@
+{
+ "_note": "Dec 7: MIRROR BALLS (Michael) -- Spot 1 on the moon, Spot 2 on the UFO, gobo 4 spinning slowly + drifting, the Hues step with the spots' colour wheel (hub_max max_ball). The heads stay dark. Start: tap 4 (scene 'ballshow') or bridge/tap_cmd.json {\"mode\": \"ballshow\"}.",
+ "max_ball": {
+  "4": [
+   219.4,
+   40.0
+  ],
+  "5": [
+   233.6,
+   66.0
+  ]
+ },
+ "max_solo": "lamps,spots",
+ "max_lock": "rb_fade"
+}

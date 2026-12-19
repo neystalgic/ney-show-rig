@@ -3,9 +3,9 @@
 # NEY BRAIN (Pi) -- Rig 2.0 Phase 1, first piece (Nov 12).
 # Runs the light schedule from the Pi with the Pi's OWN Hue key, but ONLY while the Mac's rig doesn't answer.
 # When the Mac is up, the Mac runs the schedule exactly as before -- no double fades.
-#   wind-down 22:30  red 40% -> 30% -> 22% over ~20 min
-#   night     23:00  red 16% -> 12%            (catch-up until 05:00 if the Mac stayed down)
-#   sunrise   08:40  deep blue -> soft sky blue 60%, full at 9:00 (catch-up until 10:30)
+#   wind-down 22:30  purple 40% -> 30% -> 22% easing to indigo over ~20 min (Dec 9, was red)
+#   night     23:00  indigo 16% -> 12%            (catch-up until 05:00 if the Mac stayed down)
+#   sunrise   08:40  deep indigo -> rich purple 60%, full at 9:00 (catch-up until 10:30)
 # A step that was missed while the Mac was asleep runs late (catch-up) instead of never.
 # Heads are NOT touched from the Pi yet (parking + plug order stays on the Mac).
 # Key: ~/.ney_secrets/hue_pi.json (never printed). Status: ~/NeyBrain/status.json   Log: ~/NeyBrain/brain.log
@@ -18,15 +18,15 @@ BASE = os.path.join(HOME, 'NeyBrain')
 STATUS_FILE = os.path.join(BASE, 'status.json')
 DONE_FILE = os.path.join(BASE, 'done.json')
 MAC_URLS = ('http://Michaels-MacBook-Pro-2.local:7040/', 'http://michaels-macbook-pro-2.local:7040/')
-RED, NIGHT_RED = (0.69, 0.30), (0.69, 0.30)
+RED, NIGHT_RED = (0.27, 0.12), (0.22, 0.09)   # Dec 9: purple wind-down, indigo night (names kept)
 PLUG_NAME = re.compile(r'^\s*(head|spot|plug)\b', re.I)
 
 # name: (start HH:MM, catch-up until HH:MM, steps [(bri, xy, seconds)])
 SCHEDULE = {
-    'winddown': ('22:30', '23:00', [(40, RED, 60), (30, RED, 600), (22, RED, 600)]),
+    'winddown': ('22:30', '23:00', [(40, RED, 60), (30, (0.25, 0.11), 600), (22, (0.23, 0.10), 600)]),
     'night':    ('23:00', '05:00', [(16, NIGHT_RED, 60), (12, NIGHT_RED, 120)]),
-    'sunrise':  ('08:40', '10:30', [(1, (0.16, 0.10), 2), (12, (0.17, 0.15), 360), (35, (0.19, 0.22), 420),
-                                    (60, (0.22, 0.27), 420)]),
+    'sunrise':  ('08:40', '10:30', [(1, (0.18, 0.07), 2), (12, (0.20, 0.08), 360), (35, (0.24, 0.10), 420),
+                                    (60, (0.27, 0.12), 420)]),
 }
 STATE = {'mac_alive': None, 'mac_down_since': None, 'last': 'starting', 'running': None}
 

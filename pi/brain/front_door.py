@@ -4,7 +4,7 @@
 #   Mac awake  -> every request is passed straight through to the Mac's rig_control (port 7040), so everything
 #                 works exactly as before.
 #   Mac asleep -> the Pi answers the calm things itself with its own Hue key: colours, brightness, purple,
-#                 rainbow (synced breathing), night lights, morning blue, lights off, status, health. Shows,
+#                 rainbow (synced breathing), night lights, morning purple, lights off, status, health. Shows,
 #                 movies and heads say "the Mac is asleep".
 # Auth: the rig token in an X-Token header or the rig_key cookie -- never in a link. Phones log the health page
 # in with a one-time code (POST /login with the header -> /go?c=CODE sets the cookie, code dies after 2 min).
@@ -228,7 +228,7 @@ class Door(BaseHTTPRequestHandler):
         if reply:
             return self._send(200, "Mac's asleep, Pi here. " + reply)
         return self._send(503, "The Mac is asleep, so that one isn't available. I can do: colours, purple, rainbow, "
-                               "night light, morning blue, cozy, lights off.")
+                               "night light, morning purple, cozy, lights off.")
 
     def _proxy(self, path, query, body):
         """Forward to the Mac. Returns (code, body, ctype, headers) or None if the Mac doesn't answer."""
