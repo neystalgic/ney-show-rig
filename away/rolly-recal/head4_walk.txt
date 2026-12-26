@@ -1,0 +1,28 @@
+head4 lean30 az45: up by the orange balloon
+head4 lean30 az90: up toward the UV tapestry, not quite hitting it
+head4 lean30 az135: the cloud
+head4 lean30 az180: up on the ceiling above the projector (Optoma)
+head4 lean30 az225: up toward the art wall, ON the Coexist flag (its new placement)
+head4 lean30 az270: directly at the wall across from the projector
+head4 lean30 az315: up toward the art wall, on the Good Vibes Only poster
+head4 lean30 az0: up by the mountain tapestry
+head4 lean60 az0: still up by the mountain tapestry (beam passes a cloud first)
+head4 lean75 az0: towards the mountain tapestry
+head4 lean60 az45: up by the yellow hot air balloon, near the UV star tapestry
+head4 lean60 az90: DIRECTLY on the UV tapestry (good aim to save)
+head4 lean60 az135: barely hits the corner of the UV tapestry
+head4 lean60 az180: up above the studio, hits the cloud above the projector -- POINTED DIRECTLY AT SPOT 1 (spot sits in this direction: needs a no-go so the head never shines into it)
+head4 lean75 az90: very close to the PROJECTION's top-left corner (too close)
+head4 lean65 az110: right in front of the projector wall (just short of it, above the screen)
+head4 lean75 az45: up toward the kitchen, near the CEILING FAN (fan = flicker: keep away)
+head4 -> parked 16:52 (walk-around done; zones proposed below, NOT applied)
+
+PROPOSED HEAD 4 AVOID ZONES (new rolly-desk spot, Nov 29) -- az = node pan degrees, lean = most it may lean that way
+  couch side           az   0 +/- 35 (325-35)   max lean 70   (75 lands on the mountain tapestry; 70 = margin over seated heads)
+  room / stool / fan / az  85 +/- 65 (20-150)   max lean 60   (60 = yellow balloon, UV tapestry, its corner; 65 = edge of the
+    projection side                                           projector wall, 75 = projection corner / ceiling fan)
+  Spot 1 + studio      az 185 +/- 35 (150-220)  max lean 40   (60 points straight at Spot 1; 30 = ceiling above the projector)
+  wall behind          225-315: the wall is right behind the desk -- no zone needed (Coexist 225, Good Vibes 315)
+Saved aims to add: UV tapestry az 90 lean 60 | yellow balloon az 45 lean 60 | Coexist flag az 225 lean 30 |
+  mountain tapestry az 0 lean 60 | orange balloon az 45 lean 30
+Until applied: Head 4 stays out of shows that use the heads (old zones point at the wrong things).

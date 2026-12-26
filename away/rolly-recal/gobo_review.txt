@@ -1,0 +1,12 @@
+gobo 16: BAN (confirmed by Michael live)
+gobo 32: KEEP (zig zag)
+gobo 48: KEEP (spots)
+gobo 64: BAN (random little shakes)
+gobo 80: BAN
+gobo 96: BAN (shakey)
+gobo 8: KEEP
+gobo 24: KEEP (wagon wheel)
+gobo 40: KEEP
+gobo 56: BAN
+RESULT: keep 8, 24 (wagon wheel), 32 (zig zag), 40, 48 (spots); ban 16, 56, 64, 80, 96
+gobo 61 (g6): KEEP
