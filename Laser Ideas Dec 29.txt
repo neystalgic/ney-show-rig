@@ -1,0 +1,35 @@
+LASER DEEP DIVE (Dec 29). Rules: lasers ARE in the show; projector = mapping only; no permit; no haze; ceiling ~7'9".
+IDEAS
+ 1 GLOW WALL (pick): 405 nm violet laser + two small galvo mirrors, driven by TouchDesigner, writes on strontium-aluminate glow material; lines stay lit seconds to ~1 min. Same laser also makes UV-reactive cloth (his tapestry) fluoresce.
+   Proof: hackaday Glow Engine (Jun 2026), Instructables 'Laser Galvo - Arduino Controlled', Jason Gao 405 nm / 10 mW on fluorescent cloth with L/R audio into the galvos.
+   Parts: Helios DAC $114 (Mac + TD, bitlasers.com), 20 kpps galvo set ~$150, 405 nm module < 5 mW, glow vinyl, box, goggles. Est ~$400. TEST FIRST ~$40: glow sheet + 405 nm pointer < 5 mW. UNKNOWN: is < 5 mW bright enough while scanning.
+   Blue/UV/white light charges the whole panel -> draw only when the room is dark or red. Bonus: flash = his frozen shadow.
+ 2 SOUND DRAWS ITSELF: same box, stereo L/R -> X/Y (oscilloscope music).   3 LASER HARP: framed, 5 mW beams + light sensors -> MIDI -> Ableton.   4 LUMIA: laser through slowly turning warped glass = aurora on the ceiling.
+READY-MADE
+ Blizzard Kaptivator ~$440: 120 patterns + 7 animations, 11 ch DMX incl. 'draw' + position + dimmer; page says 3R and once 3B; no variance wording -> ASK. Mezmerizor ~$505 (20+ animations, 15 ch).
+ Unity Raw 1.7 $1,014 (nicelasers.com, holiday price to Dec 31) + Helios $114: draws anything from TD on the Mac; Class 4, FDA variance needed for public shows and the buyer gets it himself.
+
+DECISION (Dec 29, Michael): going with the UNITY RAW 1.7 (projects logos -> charge a premium at shows). Not bought yet. Scorpions / Kaptivator / glow wall shelved.
+ Nice Lasers $1,014 (reg $1,194, banner 'holiday prices through Dec 31'), ship from $30, 1-2 weeks; 25% restocking on returns, must be unused; 2-yr warranty. Box (their list): laser, ILDA cable, E-stop, keys, interlock plug, XLR.
+ + Helios DAC $114 (TD on Mac: Helios DAC CHOP). 1.7 W (R350 G500 B1000), Class 4, 30 kpps @ 8 deg, 45 deg max, ILDA + DMX 10/34 ch (5-PIN XLR -> needs 3-pin adapter), 11.7 lb, 9.4x7.6x5 in, 100 W. Pangolin lists scan-fail safety, shutter, adjustable masking plate, variance card.
+ PERMIT: public shows need his own FDA variance: Forms 3147 + 3640 emailed to RadHealthCustomerService@fda.hhs.gov; no fee found; ~4-8 weeks (X-Laser); annual report by Sep 1. Light 3 m above + 2.5 m beside the audience. Seller may need it before delivery -> ASK.
+ BUDGET ($2,000): laser 1,014 + ship ~30 + Helios 114 + tax ~110 + goggles ~75 + frame ~325 + plugs/cables ~90 = ~1,758.
+
+LASER WIRING (Dec 30, Michael asked about DMX-only vs ILDA): ILDA is the MAIN connection (Mac/TD -> USB -> Helios at the desk -> ILDA DB25 cable -> laser). DMX = built-in patterns only, backup.
+ The unit has separate DMX / ILDA / sound modes -> likely one at a time (CHECK in the manual), so draw the drop effects in TD over ILDA too.
+ Run: truss top -> down the truss -> along the tapestry wall behind the gray couch -> studio desk, ~25-30 ft. Pangolin lists a 30 ft ILDA cable + 30 ft E-stop cable in the box (confirm with Nice Lasers). Keep USB short at the Mac end.
+ Run ILDA + E-stop + DMX together on day one. DMX is 5-pin: 3-pin adapter only if DMX is used.
+
+STANDALONE LASER, NO MAC (Dec 30, Michael would love it; will bring the Mac if essential)
+ A HeliosPRO $229 instead of the plain Helios $114 (bitlasers.com OUT OF STOCK Dec 30; also listed on Amazon, stock not checked): at home TD over Ethernet; at gigs plays .ILD files from ~7 GB storage or a USB stick, OK/UP/DOWN buttons, loop / playlist. No music sync, no DMX/Art-Net trigger yet. Autoplay = keep OFF (their safety warning).
+ B Raspberry Pi + plain Helios (SDK has Linux ARM support): I write the player -> can follow the beat and run the DMX rig too. Not built; a 2nd Pi so the home one stays home.
+ C Laser's own standalone / sound mode: built-in patterns only.
+ Full live audio-reactive show = Mac. Needs from me: TD art -> .ILD export. E-stop + operator always.
+
+DEC 31 (Michael doubts the Unity Raw for apartment + content use; "idk where the lasers would land"). Advice: do NOT buy now. From behind the blue couch the only safe target is a ~10 in strip at the top of the curtain wall (red velvet, soaks up light); ceiling = too shallow an angle; UFO ball, fan, mirror closet, glass door, studio seat all in the way; camera sensor risk; no haze = no beams.
+ Path: build the rig WITHOUT a laser (truss top stays free for one later), rent a laser + operator for a venue show, buy when gigs are regular. Not a "never".
+ Budget without laser: truss + plate <= 350, bars/clamps/cables ~150, plugs/DMX ~90 = ~590 -> ~$560 of the $1,153 left.
+
+KAPTIVATOR CHECK (Dec 31): Michael likes it as the middle ground. BUT: 2013 product, DISCONTINUED at Full Compass, KPODJ and Phantom (Blizzard's own page still has an Add to Cart, $440). Class: datasheet 3R, 2013 manual p.5 says 3B. No 'variance-free' claim anywhere (Blizzard does claim it for the Pocket Rocket II / Cosmos). Ask Blizzard (866-493-6025, blizzardpro.com) in writing before any money.
+ Same 3 m / never-at-people rules. 11 ch: mode, pattern (120 + 7), colour, X, Y, dimmer X, dimmer Y, rotation, zoom, DRAWING (0-64 manual, 65-255 auto), roll.
+ Kaptivator, Jan 1: Google AI overview (his screenshot) says Blizzard markets it as variance-free 3R, older manuals say 3B (cites Blizzard Lighting, Knight S...). I searched and could NOT find a page that says variance-free for the Kaptivator. Leaning 3R; still needs the sticker photo or Blizzard in writing before paid shows. Plan: buy ONE first.

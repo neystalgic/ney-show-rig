@@ -1,0 +1,16 @@
+{
+ "_note": "Dec 2: MIAMI VICE (Michael: for GTA) -- the Max show in neon pink + cyan ONLY, audio reactive to whatever plays into the Scarlett (the PlayStation). Start: bridge/tap_cmd.json {\"mode\": \"viceshow\"}. The plain Max show resets max_pair to -1.",
+ "max_palettes": [
+  "neon"
+ ],
+ "max_pair": 0,
+ "max_off_heads": [],
+ "_off": "Dec 2: Head 1 (index 0) sits by the projection wall -- in Vice it stays in the show but HOLDS on the UV tapestry (its Nov 18 saved aim: pan 5908 tilt 16016 = az 48.7, lean 46)",
+ "max_hold_heads": {
+  "0": [
+   5908,
+   46.0
+  ]
+ },
+ "max_game": true
+}

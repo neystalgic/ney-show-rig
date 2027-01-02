@@ -1,0 +1,9 @@
+CHAUVET SCORPION DUAL RGB (ILS) -- NOTES (Dec 29; not bought yet). Chart is from a SUMMARY of the ILS manual Rev 3 -> check it against the paper manual before writing the fixture code.
+10 CH, max start 503. Planned addresses: Laser L 381-390, Laser R 401-410 (free after bars 261-308 / 321-368).
+ 1 mode: 0-17 manual (use 0) | 18-136 auto | 137-255 sound       2 pattern: 32 patterns x 8 values (needs ch3 >= 15)
+ 3 colour: 0-14 = OFF | 15 multi | 31 red | 47 green | 63 blue | 79 yellow | 95 magenta | 111 cyan | 127-255 colour programs
+ 4 strobe (0-4 = none; KEEP 0, no strobes) / program speed       5 zoom: 0-127 = 100-5 % | 128+ auto
+ 6 pan, 7 tilt: 0-127 position | 128-191 auto | 192-255 reverse  8/9/10 X/Y/Z roll: 0-127 = 0-359 deg | 128-191 auto | 192-255 reverse
+No dimmer channel (on/off only). Pan/tilt 30 deg, zoom 1-29 deg, coverage 36 deg. R30 G20 B50 mW, each beam < 5 mW, Class 3R.
+Manual: overhead only, light >= 3 m above the floor + 3 m from the audience, not at mirrors/windows/shiny metal, not unattended, not continuous use, don't power-cycle quickly (no smart-plug toggling).
+UNKNOWN: what the two apertures do independently, look without haze, fan noise, behaviour on DMX loss. No reviews found -> suggested buying ONE first from a store with returns.

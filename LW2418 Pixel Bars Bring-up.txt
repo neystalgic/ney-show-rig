@@ -1,0 +1,8 @@
+BETOPPER LW2418 PIXEL BARS (2) -- BRING-UP (arrived Dec 27/28, 2026)
+  Bar 1 powered on Dec 27 ~10:40 pm, all 24 LEDs lit; display reads "F000" (meaning not confirmed; NOT a DMX address).
+  From Michael's photo: blue locking power-in connector, DMX IN + DMX OUT on the front, MENU / UP / DOWN / ENTER buttons, bracket with a thumbscrew (angle adjusts).
+  24 x 18W RGBWA+UV, 8 pixel sections, 120 W, modes 6 / 8 / 11 / 48 / 50 CH.
+  PLAN: 48CH (8 sections x 6 colours, probably) -> Bar 1 (gray couch) addr 261 = 261-308, Bar 2 (studio desk) addr 321 = 321-368. In use up to 254.
+  NEED: manual photos of the 48CH + 50CH charts + the menu page. Then node type (strobe / auto / sound locked), hub fixture, one look at a time with his OK.
+  Rules: no strobes; rainbow gradients allowed on the bars in rainbow sections; bars must not wash the projection wall.
+Jan 1: PIXEL BAR STANDS ARE ORDERED and in transit (Michael; model not stated, probably the CH-06 pair). Bars wait for them: no temporary setup. Manual photos (48CH, 50CH, menu) can come any time so the code is ready.

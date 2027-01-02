@@ -20,7 +20,7 @@ assert b.tick(T(9, 50, 13), done, False, act) == 'sunrise' and b.tick(T(10, 0, 1
 assert b.tick(T(10, 45, 14), {}, False, act) is None       # too late for sunrise
 # run_steps sends xy + brightness, never sleeps for real here
 sent = []; b.run_steps(b.SCHEDULE['night'][2], sleep=lambda s: None, put=sent.append)
-assert sent[-1]['dimming']['brightness'] == 12.0 and sent[-1]['color']['xy'] == {'x': 0.69, 'y': 0.30}
+assert sent[-1]['dimming']['brightness'] == 12.0 and sent[-1]['color']['xy'] == {'x': 0.157, 'y': 0.059}
 assert b.is_plug({'metadata': {'name': 'Head 1'}, 'dimming': {}}) and not b.is_plug({'metadata': {'name': 'Couch lamp'}, 'dimming': {}})
 print('brain tests passed')
 
@@ -28,7 +28,7 @@ print('brain tests passed')
 import front_door as fd, json, tempfile
 sent = []
 fd.B.update(lamps=sent.append, hue=lambda *a, **k: {'data': [1, 2]}, mac_urls=lambda: [], log=lambda m: None)
-assert fd.run_look('purple') == 'Purple, full brightness.' and sent[-1]['color']['xy'] == {'x': 0.27, 'y': 0.12}
+assert fd.run_look('purple') == 'Indigo, full brightness.' and sent[-1]['color']['xy'] == {'x': 0.157, 'y': 0.059}
 assert fd.run_look('show') is None                      # shows need the Mac
 g = fd.FD['gen']; fd.run_look('off'); assert fd.FD['gen'] == g + 1 and sent[-1]['on'] == {'on': False}
 out = fd.pi_ask('blue at 40 percent'); assert 'Pi' in out and 'Blue, 40 percent' in out, out
@@ -44,7 +44,7 @@ fd.B['hue'] = lambda m, p, b=None, timeout=5: {'data': []} if m == 'GET' else {}
 assert set(looks.looks()) <= set(fd.pi_looks()) and 'breathe' in fd.pi_looks()
 assert fd.run_look('rainbow') == 'Rainbow breathing, every lamp in sync.' and fd.FD['look'] == 'rainbow'
 t = fd.engine().thread
-assert fd.run_look('morning') == 'Morning blue.' and sent[-1]['dynamics']['duration'] == 8000
+assert fd.run_look('morning') == 'Morning indigo.' and sent[-1]['dynamics']['duration'] == 8000
 t.join(1.0); assert not t.is_alive()
 g = fd.FD['gen']; assert fd.run_look('show') is None and fd.FD['gen'] == g and fd.FD['look'] == 'morning'
 out = fd.pi_ask('red night light'); assert 'night' in out.lower(), out

@@ -16,7 +16,10 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 RIG = os.path.dirname(HERE)
 RATE, BLOCK = 16000, 1280                      # 80 ms frames (what openWakeWord expects)
-WAKE_THRESHOLD = 0.5
+WAKE_THRESHOLD = 0.6                            # Dec 11: was 0.5 (TV, games, people talking set it off)
+WAKE_HITS = 2                                   # ...and it must score that high on 2 frames in a row
+PREROLL_S = 2.0                                 # the last 2 s of audio, checked by Whisper for the word "Jarvis"
+JARVIS_WORD = __import__('re').compile(r"\b(jarvis|jarvas|jarves|jervis|jarviss|charvis|javis|harvis|travis)\b")
 VOCAB = ('Jarvis. Purple, rainbow, movie night, light show, safe show, goodnight, night light, guest mode, '
          'couch mode, UV stars, heads off, lights off, status, log my weight, no dimming until midnight.')
 
@@ -65,7 +68,33 @@ def ask_rig(text):
         return r.read().decode('utf-8', 'replace')
 
 
-HALLUCINATIONS = {'', 'you', 'thank you', 'thank you.', 'thanks for watching', 'thanks for watching!', '.', 'bye.', 'okay.'}
+def presence(state):
+    """Nov 29: tell the rig what Jarvis is doing (his lamp breathes / shimmers / pulses). Never blocks, never fails."""
+    def go():
+        try:
+            with open(os.path.join(RIG, 'rig_control.token')) as f:
+                tok = f.read().strip()
+            req = urllib.request.Request('http://127.0.0.1:7040/presence?state=' + state, headers={'X-Token': tok})
+            urllib.request.urlopen(req, timeout=3).read()
+        except Exception:
+            pass
+    threading.Thread(target=go, daemon=True).start()
+
+
+def said_jarvis(text):
+    """Dec 11 (Michael: Jarvis loads up way too often when the word Jarvis is not said): a wake only counts when
+    Whisper also hears the word itself in the last 2 s. TV chatter, game audio and beeps score high on the wake model
+    but almost never transcribe as 'Jarvis'."""
+    return bool(JARVIS_WORD.search((text or '').lower()))
+
+
+def strip_beeps(text):
+    """The chime comes back through the mic and Whisper writes it down as 'Beep!'."""
+    import re
+    return re.sub(r'\b(beep|boop|bleep|ding)\b[\s.,!?]*', '', text or '', flags=re.I).strip()
+
+
+HALLUCINATIONS = {'', 'you', 'thank you', 'thank you.', 'thanks for watching', 'thanks for watching!', '.', 'bye.', 'okay.', 'so', 'so.', 'no.', 'all right.', 'bye'}
 
 
 def rms(frame):
@@ -127,6 +156,7 @@ def main():
 
     def say(text):
         speaking.set()
+        presence('speaking')
         try:
             subprocess.run(['/usr/bin/say', '-v', s['voice'], text], timeout=60)
         finally:
@@ -135,35 +165,59 @@ def main():
                 q.queue.clear()
             wake.reset()
             speaking.clear()
+            presence('idle')
 
     import collections
-    ears, mode, last_wake = Ears(), 'wake', 0.0
+    ears, mode, last_wake, hits = Ears(), 'wake', 0.0, 0
     room = collections.deque(maxlen=40)            # the last ~3 s of room level before a wake word
+    pre = collections.deque(maxlen=int(PREROLL_S * RATE / BLOCK))   # Dec 11: raw audio to double-check the word
+
+    def back_to_sleep():
+        """Dec 11: after EVERY wake (real, false or empty), wipe the wake model and the queue, so stale audio can't
+        set it off again straight away (the log showed wakes chaining back to back)."""
+        nonlocal mode, last_wake, hits
+        with q.mutex:
+            q.queue.clear()
+        wake.reset()
+        pre.clear()
+        mode, last_wake, hits = 'wake', time.time(), 0
     with sd.InputStream(device=dev, channels=1, samplerate=RATE, blocksize=BLOCK, dtype='int16', callback=cb):
         while True:
             frame = q.get()
             if mode == 'wake':
                 room.append(rms(frame))
+                pre.append(frame)
                 score = max(wake.predict(frame).values())
-                if score >= WAKE_THRESHOLD and time.time() - last_wake > 2.0:
+                hits = hits + 1 if score >= WAKE_THRESHOLD else 0
+                if hits >= WAKE_HITS and time.time() - last_wake > 3.0:
+                    check = ' '.join(x.text for x in stt.transcribe(
+                        np.concatenate(list(pre)).astype(np.float32) / 32768.0, language='en', beam_size=1)[0]).strip()   # no prompt: it must not 'suggest' the word
+                    if not said_jarvis(check):
+                        log('false wake (%.2f) ignored, heard %r' % (score, check))
+                        back_to_sleep()
+                        continue
                     last_wake = time.time()
-                    log('wake (%.2f)' % score)
+                    log('wake (%.2f) confirmed: %r' % (score, check))
                     ch = my_chime() or os.path.join(HERE, 'sounds', s.get('chime') or '')
                     subprocess.Popen(['/usr/bin/afplay', ch if os.path.isfile(ch) else '/System/Library/Sounds/Tink.aiff'])
                     ears.reset(float(np.percentile(list(room), 20)) if room else 0.01)
+                    presence('listening')
                     mode = 'hear'
                 continue
             r = ears.feed(frame)
             if r is None:
                 continue
-            mode = 'wake'
+            back_to_sleep()
+            presence('thinking')
             segs, _ = stt.transcribe(ears.audio(), language='en', beam_size=1, initial_prompt=VOCAB)
             text = ' '.join(x.text for x in segs).strip()
             log('heard: %r' % text)
+            text = strip_beeps(text)
             bare = text.lower().strip(' .,!?')
             bare = bare.replace('hey jarvis', '').replace('jarvis', '').strip(' .,!?')
             if bare in HALLUCINATIONS:
                 log('nothing said after the wake word')
+                presence('idle')
                 continue
             try:
                 reply = ask_rig(text)
@@ -171,7 +225,10 @@ def main():
                 reply = "I can't reach the rig right now."
                 log('ask failed: %s' % e)
             log('reply: %r' % reply)
-            threading.Thread(target=say, args=(reply,), daemon=True).start()
+            if reply and reply.strip():                  # Nov 20: noise / a false wake -> say nothing
+                threading.Thread(target=say, args=(reply,), daemon=True).start()
+            else:
+                presence('idle')
 
 
 if __name__ == '__main__':

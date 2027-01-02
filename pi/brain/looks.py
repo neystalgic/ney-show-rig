@@ -15,6 +15,7 @@
 import copy, math, threading, time
 
 PURPLE, RED, SKY = (0.27, 0.12), (0.69, 0.30), (0.22, 0.27)
+INDIGO = (0.157, 0.059)          # Dec 9: night + morning are purple/indigo now
 
 
 def _on(bri, xy=None, mirek=None, ms=800):
@@ -29,11 +30,11 @@ def _on(bri, xy=None, mirek=None, ms=800):
 
 # name -> (spoken reply, Hue body)  -- numbers copied from rig_control.LOOKS (Nov 14)
 STATIC = {
-    'purple': ('Purple, full brightness.', _on(100, PURPLE, ms=800)),
+    'purple': ('Indigo, full brightness.', _on(100, INDIGO, ms=800)),   # Dec 20: indigo is the default (matches the Mac)
     'purplenight': ('Purple night light. Sleep well.', _on(15, PURPLE, ms=3000)),
-    'nightlight': ('Red night light.', _on(12, RED, ms=2500)),
-    'night': ('Night mode: red night light. The Mac is asleep, so the heads are left as they are.', _on(12, RED, ms=2500)),
-    'morning': ('Morning blue.', _on(60, SKY, ms=8000)),
+    'nightlight': ('Indigo night light.', _on(12, INDIGO, ms=2500)),
+    'night': ('Night mode: indigo night light. The Mac is asleep, so the heads are left as they are.', _on(12, INDIGO, ms=2500)),
+    'morning': ('Morning indigo.', _on(60, INDIGO, ms=8000)),
     'cozy': ('Cozy.', _on(60, mirek=370, ms=1500)),
     'bright': ('Bright white.', _on(100, mirek=200, ms=600)),
     'off': ('Lights off.', {'on': {'on': False}, 'dynamics': {'duration': 1500}}),

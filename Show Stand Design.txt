@@ -1,0 +1,124 @@
+SHOW STAND DESIGN  (started Dec 1, Michael: "get the design of the stand figured out completely before gig mode")
+Goal: one professional unit holding the heads, spots and the new LM0740D -- at home first, portable for gigs later.
+
+LOCATION: behind the BLUE couch, where the Spot 2 totem is now (the most space).
+WHAT WE ALREADY KNOW (dmx/Room Measurements.txt + dmx/safety/room_plot.json, Oct 30 - Nov 1):
+  - Floor behind the couch: 64 in from the mirror closet face to the couch back; the couch is 54 in long
+    (runs north-south), 28 in deep, faces east.
+  - Behind the stand: the MIRRORED CLOSET, 64 in long, floor to ceiling -> beams aimed west reflect back
+    into the room (mirror stays a no-go zone; on the plus side it doubles the rig visually).
+  - CEILING FAN: centred ~41 in out from the closet, over the middle of the couch's length, ~52 in blades
+    -> its circle covers almost the whole area behind the couch. A tall stand would hit the blades.
+  - Ceiling: 93 in ASSUMED (never measured). Fan blade height: NOT measured.
+  - Seated eyes on the couches: 24-48 in off the floor (the unsafe band).
+  - Papasan chair in the SW corner (south of the couch end); pouf behind the couch; front-door walkway
+    passes the couch's NORTH end (23 in gap to the kitchen counter).
+
+STILL NEEDED:
+  [ ] Ceiling height behind the blue couch
+  [ ] Fan: height of the blade tips from the floor (and blade span, if not ~52 in)
+  [ ] Totem: how tall it is now (top of Spot 2) and where it stands
+
+DESIGN DIRECTION (draft): a low, wide "goalpost" -- two uprights + a crossbar running along the couch back,
+fixtures at ~5-6 ft: above seated eyes, below the fan blades. LM0740D centre, heads in pairs, spots at the ends.
+
+DEC 27 UPDATE (Michael: wants the gig stand PERMANENTLY UP at home when there is no gig)
+  Candidate: ProX T-LS31C ($315, HollywoodDJ): 2 crank-up stands + 2 T-bar tops + two 5 ft truss sections, 200 lb evenly spread, 1-3/8" (35 mm) tube.
+  Proposal: at HOME run the two stands as separate T-bar stands (no truss, sections stored); at GIGS join them with the 10 ft truss.
+    Stand A = SW corner (papasan chair spot, clear of the ~52 in fan circle); Stand B = between the gray couch and the studio desk.
+    Each: 2 heads + 1 spot + 1 pixel bar. MKII stays on its totem. Would REPLACE the two CH-06 stands -> hold that order until decided.
+  Why not the 10 ft truss at home: front-door walkway + fan behind the blue couch; people under it at the gray couch; projector + sliding door by the studio.
+  TO ASK THE SELLER: leg spread, lowest height, load limit of ONE stand with its T-bar (no truss). TO MEASURE: both corners, ceiling, fan blade height.
+
+DEC 28: ProX T-LS31C DROPPED (reversed recommendation). Maker page (proxdirect.com): DISCONTINUED; assembled 10 ft wide x 55 in front-to-back, 88 in LOWEST - 103 in highest;
+  T-bar 47 in; 80 lb; 200 lb evenly spread. Ceiling is ~93 in (assumed) + fan -> too tall and deep for the apartment.
+  New candidate: 2 totems like the ColorKey: AxcessAbles pair, black, ~$270, 40-70.5 in tall, X base 24 in per side, 80 lb (per stand or pair not stated). Black stock NOT verified; how the LW2418 bracket bolts to the top plate NOT verified.
+  Fallback: Chauvet CH-06 $70 each, 9 ft max, 39.5 in bar, 50 lb; lowest height + leg spread not published.
+
+DEC 28 RIG BRAINSTORM (Michael open to building it himself). Fixtures: 4 LM70S (2.7 kg, 100 W), 2 Focus Spot One (12.5 lb, 81 W, omega bracket included), MKII (6.5 kg, 350 W), 2 LW2418 (2 kg, 120 W, LENGTH UNKNOWN), 2 Scorpion Dual (3.8 lb, 20 W)
+  = ~80 lb, ~1,190 W rated (~10 A at 120 V; keep it on a circuit that is not shared with other big loads).
+  1 THE SEVENTH LENS (pick): flat-top hexagon, 30 in sides, MKII centre + 6 movers on the corners = giant copy of the MKII's 7-lens face. Bottom edge 26 in, top edge 78 in, top heads ~87 in. Two legs through the corners, weighted base ~5 x 2 ft. Splits for transport.
+  2 THE WINGS: two towers + MKII totem. 3 THE BOOTH: bars in the desk front, heads on top, side poles.
+  OPEN: ceiling height, fan blade height, bar length, where it stands (behind the blue couch vs in front of the velvet curtain, which blocks the glass door), LM70S mounting points. Heads leave the room corners -> less 360 feel; needs its own calibration set.
+  Dec 28 LEAD (Michael, Facebook listing): used stage lighting warehouse in Van Nuys (truss 1-10 ft $150-500, flight cases $50-300, lights $15-500; demos offered).
+    Idea: ONE ~2 m (6.5 ft) box truss + heavy base plate as the SPINE behind the hexagon, replacing the two wood legs; also used clamps, safety cables, sandbags, a flight case. Not the whole hexagon in truss (cost + bulk). No used lights.
+
+DEC 29 RIG v2 (hexagon, with the Unity Raw): laser top CENTRE on a shelf above the top edge (9.4x5 in face, 11.7 lb), aperture ~82 in. Sides free (no Scorpions). Truss spine behind (or two wood legs). Lights total ~84 lb. Drawing: "Rig plan - Unity vs Scorpions.png".
+  LOCATION = behind the BLUE couch facing the curtain wall (~18 ft). NOT in front of the curtain: the laser would then face the mirrored closet.
+  At home the drawing zone = a ~10 in strip at the top of the far wall (82-92 in), metal masking plate + TD zone; keep the UFO ball and the fan blades out of the beam. Size at 18 ft: 8 deg = ~2.5 ft wide, 20 deg = ~6.3 ft.
+  At gigs the laser comes OFF the rig onto a taller stand / house truss (3 m rule).
+  BLOCKER: fan circle covers this spot (centre 41 in from the closet, ~52 in blades); need blade height + ceiling before the frame height is fixed.
+  Scorpion version: one per upper side at ~66 in; two DMX fixtures; no custom art.
+
+DEC 29 RIG v3 = EASY BUILD (Michael: the hexagon frame sounds hard to make). No hexagon frame: THREE STRAIGHT SHELVES on two uprights (or on the truss spine); the lights still sit in a hexagon.
+  Top shelf 38 in long at 78 in: 2 heads + Unity laser. Middle 70 in at 48 in: 2 spots + MKII. Bottom 38 in at 26 in: 2 heads. Pixel bars under the top + bottom shelves. Shelves ~12 in deep, base ~44 x 24 in, weighted.
+  Every light bolted/strapped + safety cable (moving heads kick). Est. $120-180 in wood. Drawing: "Rig plan - easy build.png". Heights still wait on ceiling / fan / bar measurements.
+
+DEC 29 FREE FRAME (Michael found it at the building's dumpster, photo): black metal 3-level shelf frame (bottom / middle / top), open side ladders, narrow (~1 ft deep by eye), long (looks 6 ft+, NOT measured), looks like it may bolt apart (a "3" mark on the bottom rail).
+  Matches RIG v3's three shelves -> told him to grab it. NEED: length, depth, height, sturdy or wobbly, does it come apart. If kept: no truss, no wood uprights. Shallow -> needs a wide weighted base / feet. If the top is above ~78 in, hang the top heads + laser UNDER the top rail.
+
+DEC 29 RIG v4 = THE FREE FRAME (Michael carried it up; it stands behind the blue couch, photo). Top rail is just under the fan; right end reaches the kitchen counter / front-door side; left end out of frame. NOT measured, NOT weighted or anchored yet, no lights on it.
+  Layout: MKII STAYS on its own totem behind the frame, centred in the opening. Unity laser + 2 heads HANG under the top rail (nothing on top: fan), pixel bars along the top rail, 2 heads on the middle rail, spots on the side rungs at both ends. Mock-up: "Rig on the free frame.jpg".
+  FIRST: weighted base / anchor (shallow, right behind people on the couch), front-door path clear, fan off + pull chains tied up. CHECK: LM70S rated to hang upside down? (manual does not say) Measure length, depth, height, rail-to-blade gap.
+
+DEC 30 RIG v5 = ONE TRUSS (Michael: worried the free frame won't hold the weight / could fall; does not like the totem being a separate piece). Everything on ONE upright ~6.5 ft (2 m) truss with a wide heavy base plate, MKII included; three straight crossbars (38 / 70 / 38 in). Drawing: "Rig plan - one truss.png".
+  Stability comes from the BASE, not the truss -> plate at least ~30 x 30 in + weight, test before loading. Free frame: use for a height mock-up (tape), then decide; nothing heavy on it.
+  Budget est.: laser package ~1,345 + truss + base up to 350 + bars/clamps/cables ~150 + plugs/DMX ~90 = ~1,935 of $2,000. OPEN: how the MKII + LM70S mount (photos of their undersides), ceiling, fan height, bar length.
+
+DEC 30 RIG v6 = BUILD DIAGRAM ("Rig build diagram.png"), all in inches:
+  Truss 12x12, 79 tall, on a 30x30 plate + ~100 lb sandbags. Bars (centre heights): TOP 62 (38 long, on the BACK of the truss), MIDDLE 44 (70 long, BACK), BOTTOM 32 (38 long, FRONT). Heads +-15 from centre, spots +-30, all STANDING on clamps (~3 in, estimate).
+  MKII on a 12x12 shelf bolted to the front, shelf top 48. Pixel bars VERTICAL on both sides of the truss, 34 to 76. Laser on top of the truss: 79.5-84.5.
+  Sizes: LM70S 6.9x6.9x9.25 | Spot 8.75x7.75x14.25, 12.5 lb | MKII 10.1x7.3x14.7 (Betopper page) | Unity 9.4x7.6x5 | LW2418 42x3.9x2.4 (bigdipper-laser.com, CHECK).
+  Everything sits above the couch back (~34). Place: centre 38 in from the TAPESTRY (south) wall, plate back edge 34 in out from the mirrored closet -> clear of the front-door path, off the fan hub. Papasan must move.
+  Ceiling 93.3 from the Nov LiDAR scan; the fan is NOT in the scan -> need >= 86 in under its lowest part. Rough tip check: ~40 lb push at 60 in tips it with no sandbags, ~65 lb with 100 lb.
+
+DEC 31 LEVEL-UP IDEAS (Michael asked for creative uses of the sale money; ~$560 left after the base rig; prices = estimates; nothing approved)
+  A glowing truss: white stretch scrim over the truss + light inside (he loved the lit totem; try the totem's own scrim first) $0-40
+  B UV string hexagon: fluorescent cord between the six light positions, lit by the pixel bars' UV, ~$25 (keep ~6 in clear of moving heads)
+  C addressable LED strip on truss edges + crossbars, WLED controller, driven from TD ~$100
+  D cluster of small mirror balls for the spots / MKII ~$100
+  E hand control: MacBook camera + MediaPipe in TD, $0
+  F 12 in infinity-mirror hexagon above the MKII (~64-78 in) ~$80 DIY
+
+STANDING (Dec 31, Michael): this is a PROFESSIONAL, state-of-the-art culmination of art + technology, NOT arts and crafts. Level-ups = real DMX FIXTURES and LASERS. The craft ideas (string, fabric, DIY mirror) are REJECTED.
+DEC 31 DMX LEVEL-UPS (researched, nothing bought):
+  1 Chauvet Freedom Stick X4: 4 x 5 ft battery pixel tubes, 3/8/48/50 ch each, every LED mappable. HollywoodDJ $780 (stored page, 53 in stock). Two each side of the truss, left/right mirrored.
+  2 Lasers: Scorpion Dual RGB x2 ~$600 (32 patterns, 10 ch, variance-free) | Blizzard Kaptivator x2 ~$880 (120 patterns + 7 animations, 11 ch, 250 mW, 'draw'; page says 3R AND 3B -> written answer from Blizzard first) | Unity Raw = venues only.
+  3 ADJ H2O DMX IR $470 (123dj): 80 W water effect, 3 ch.
+  DMX universe fits: used/planned to 368; sticks as mirrored pairs 2 x 48 = 369-464; lasers 465-486; H2O 487-489. All four sticks separate would need a 2nd universe.
+  Rig base ~590. +sticks +2 Scorpions = ~$1,970 before tax.
+
+DEC 31 RIG v7 ("Rig build diagram v2.png"): PIXEL BARS OFF THE RIG (Michael: "the pixel bars look stupid"). Bars go back to his own Dec 3 plan: washing the wall behind the gray couch + behind the studio desk. Freedom Stick tubes not pushed any more. No laser drawn. Highest point 79 in -> needs 81 in under the fan. 6 light clamps, 7 safety cables.
+
+DEC 31 CORRECTION -> RIG v8 ("Rig build diagram v3.png"): I misread him. The BETOPPER PIXEL BARS STAY ON THE RIG (upright, both sides of the truss, 34-76 in). What "looks stupid" = the CHAUVET FREEDOM STICKS: he will NOT buy them; do not suggest them or other battery-powered tubes again. Ignore v7. 4 bar brackets, 9 safety cables, no laser drawn.
+
+DEC 31 RIG v9 = CURRENT ("Rig build diagram v4.png"): TWO LASERS ON THE RIG (Michael: always include the lasers in the drawing). New LASER BAR 54 in long, centre 78 in, on the FRONT at the very top; lasers HANG under it at +-23 in from centre, body ~70.4-74.4, highest point still 79. Drawn at Kaptivator size (8 x 4 x 10.25, 5.5 lb); Scorpions also fit.
+  4 pipes (38, 38, 70, 54), 8 bar clamps, 8 light clamps, 4 bar brackets, 11 safety cables. Lights ~95 lb.
+  Money: base ~590 + lasers ~600 (Scorpions) or ~880 (Kaptivators) = ~1,190-1,470 vs $1,153.
+
+Jan 2: Michael already HAS some clamps (came with fixtures); he will do an inventory in the morning. Wants TWO Scorpions for symmetry. Need from him: clamp count + tube size they fit, brackets, safety cables. Rig v9 needs 8 light clamps, 8 bar-to-truss clamps, 4 pixel bar brackets, 11 safety cables.
+
+JAN 2 SUPPLIERS: the Facebook truss seller's address (6626 Valjean Ave, Van Nuys) = ACUE EXPRESS / Acue Lighting showroom, (818) 646-7526, hours not posted. Michael visits NEXT WEEK once his money lands; he makes no offers online -> do not write offers for him.
+  Their NEW prices: base 30x30 steel $289 / alu $299; 24x24 steel $209 / alu $219; top cap $89; O clamps $14-19; half couplers $24-26; truss price not posted (Facebook: used $150-500).  -> my $350 truss + plate estimate is LOW unless the plate is used: ~$450-600 more likely.
+  4WALL ENTERTAINMENT: 4130 E Los Angeles Ave, Simi Valley 93063, (818) 252-7481, Mon-Fri 8-5; sells new + used (usedlighting.com), rentals. Walk-ins not confirmed -> call first.
+
+JAN 2: Michael: the truss is "wildly expensive", and asks if it is portable. Checked: 2 m F34 new $491 (Chuck Levin's), 29 lb; 30x30 base $289 steel / $299 alu (alu ~32 lb) = ~$780 new. Theatre boom bases are no cheaper ($330-565 each).
+  ALTERNATIVE PROPOSED = START WITH WHAT HE HAS ("wings"): MKII on the ColorKey totem in the centre, one of the two STANDS IN TRANSIT each side. If they are CH-06 (50 lb, 39.5 in bar): per side 2 heads 12 + spot 12.5 + Scorpion 4 + pixel bar 4.4 = ~33 lb. $0 extra, folds up. Weak point: the centrepiece is a separate piece (he disliked that). Truss later from gig money, or if Acue has a cheap used set.
+  TO CONFIRM: stand model, bolt points for spots/heads (22 mm bar = normal clamps don't fit), leg spread.
+
+JAN 2 SHOW LAYOUT WITHOUT TRUSS ("Show setup - two stands.png"): each stand = 2 heads hanging at the ends of the bar, Scorpion in the middle under the bar, pixel bar upright on the pole (~20-23 lb of the 50). Both SPOTS ON THE FLOOR either side of the table. MKII on the totem behind him. Sandbags on the legs. Stands ~8.5 ft, ~10.5 ft apart.
+  Lasers: fire UP only; people stay ~10 ft back (manual: 3 m above the floor / 3 m from the audience). HOME: heads + spots stay in the room corners (360 feel); only bars + lasers go on the stands, lowered under the 93 in ceiling.
+  OPEN: stand model; how the pixel bar + Scorpion bolt to it.
+  NOTE Jan 2: "Show setup - two stands.png" was drawn ASSUMING Chauvet CH-06 stands; Michael never said which he ordered. Treat stand height, bar width, weight limit and hardware as PLACEHOLDERS until he sends the order.
+
+STANDING (Jan 2, Michael): NO LIGHTS ON THE FLOOR at shows (spots on the floor = enormous liability: trips, drinks, kicks, beams at eye level). Everything up on stands / truss, above head height. "Show setup - two stands.png" is VOID. If the stands cannot carry it all: bring fewer lights, never the floor.
+
+JAN 2 CONFIRMED: he ordered TWO CHAUVET CH-06 (9 ft max, 39.5 in bar, 22 mm, 50 lb, 11 lb each; 8 bolt-on mounting points WITH hardware; Chauvet mentions an adapter for most smaller moving heads; bolt size, pole diameter, leg spread, min height NOT published).
+  Show load per stand (recommended): SPOT centre 12.5 + HEAD one side 6 + SCORPION other side 3.8 (8.5 x 7 x 6.3 in, M12 bracket) + PIXEL BAR on the pole 4.4 = ~27 lb; 24 in of fixtures on the 39.5 in bar. Mirror left/right. Other 2 heads stay home.
+  Everything (2nd head too) = ~33 lb + hardware, 31 in of the bar: crowded, top-heavy -> not recommended.
+  On arrival measure: bolt size + spacing, pole diameter, leg spread. Test low, sandbags on, then raise. No new drawing until then.
+
+JAN 2 CURRENT PLAN ("Rig plan - CH-06 stands.png"): show = 2x CH-06 (spot centre, head outside, Scorpion inside, pixel bar on the pole; ~27 lb) + MKII on the totem; home = Scorpion + pixel bar per stand under the 93 in ceiling (one BESIDE the gray couch, one by the studio desk).
+TWO-WEEK PLAN Jan 2-16 (proposed): wk1 inventory, bar manual photos -> my code, MKII + Hue pairing, order Scorpions + SM7B when paid, Acue visit = look only. wk2 stands + bars up, looks one at a time, one Scorpion tested, one SONG picked + lights mapped, 30 s test film. NOT in 2 weeks: full set, public show, truss.
+
+STANDING (Jan 2, Michael): DO NOT ask about his music, songs, vocals or album progress, and never put deadlines or schedules on his art. He finishes it on his own terms. Plans here = LIGHTING ONLY. (The song / vocal / film items in the Jan 2-16 plan and the Dec 28 album timeline are VOID.)

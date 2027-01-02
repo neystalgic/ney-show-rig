@@ -28,6 +28,7 @@
 import colorsys
 import json
 import math
+import os
 import socket
 import struct
 import threading
@@ -40,6 +41,25 @@ SEND_HZ = 40.0
 SWEEP_DEG_S = 150.0
 MUSIC_SWEEP_DEG_S = 240.0
 TURN_DEG_S = 200.0               # phrase turns: every head travels the same angle at the same speed -> they land together        # music sweeps: as quick as the motors go              # movie sweeps only: a quick swing out and back on a loud moment
+SNAP_DEG_S = 2000.0              # Nov 18 (Michael: "up to 90 degree turns and pivots with the 808, kick and clap"):
+                                 # a SNAP move goes as fast as the head's motors can -- the director asks for it per hit
+SCAN_LEAN = {4: (15.0, 78.0), 5: (20.0, 77.0)}   # Nov 30: the full tilt each spot may sweep through (Spot 1 interim cap 55;
+# Spot 2:   # Nov 30: Spot 2 (totem) sweeps 60-80 deg from straight up: 60 clears the ceiling fan all
+                               # round, 80 stays above seated heads (the chair is at 86); the node caps the studio/screen side
+SCAN_AMP = {5: 175.0}            # Nov 30 (Michael: "plenty of range to work with"): Spot 2 sweeps nearly the whole circle
+SCAN_CAPS = {4: [(101.0, 141.0, 73.0), (139.0, 205.0, 60.0)], 5: [(162.0, 212.0, 75.0), (224.0, 254.0, 72.0), (250.0, 310.0, 39.0)]}   # Dec 1: Spot 1 recalibrated   # ... easing up under its studio/screen zone (node cap 66 there)
+V_AZ = {4: [250.0, 300.0, 335.0, 230.0], 5: [190.0, 150.0, 120.0, 200.0]}   # Nov 30: headings for the VERTICAL sweeps -- clear of
+# each spot's capped zone (Spot 1 260+-30, Spot 2 172-242) so they get their full tilt; the two spots alternate sides
+SCAN_CENTRE = {4: 215.0, 5: 191.2}
+
+
+def _swing(x, dwell=0.2):
+    """Nov 30: one sweep cycle (x in turns) -> -1..1: an eased glide across, a pause at each end, and back."""
+    u = x % 1.0
+    h = u * 2.0 if u < 0.5 else (u - 0.5) * 2.0
+    m = min(1.0, max(0.0, (h - dwell / 2.0) / (1.0 - dwell)))
+    e = m * m * (3.0 - 2.0 * m)
+    return -1.0 + 2.0 * e if u < 0.5 else 1.0 - 2.0 * e   # Nov 19: the spots' scans swing round their UV-tapestry headings (az, deg)
 MAX_DEG_S = 35.0                 # fastest a beam may swing (degrees a second): quiet motors, no whip pans
 MASTER_MIN, MASTER_MAX = 8, 134  # LM70S master: dimming range (135-239 = the head's own strobe, used by 'flash')
 # MULTICOLOUR FLASH (Nov 11, Michael's favourite from the full-power test): dmx_strobe = 'flash'
@@ -394,6 +414,17 @@ class Heads:
         if cz:                                      # the relay owns the heads: no strobe, turns, sweeps or scene rotation
             fire, turn_deg, turning, sweep_e, cue, cue_f = False, 0.0, False, 0.0, None, 0.0
             self.flash_mode, self.auto_cue, self.wall_t = False, None, -10.0
+        # Nov 25 THE MAX SHOW (hub_max.py): the director asks for strobes itself -- a 2 s burst on the heads' OWN strobe
+        # when a drop lands, single hits on builds + drops. Every existing guard still applies: never in guest mode,
+        # movie or blackout; hits only inside the strobe cone, at most strobe_max_hz a second per head; the Pi
+        # node's flash guard has the last word (guest mode blocks the strobe channel there too).
+        mx_ok = bool(cz and cz.get('act') == 'max' and not dark and not movie and not self._guest())   # (no music: its built-in song decides)
+        if mx_ok and cz.get('burst') and cz.get('burst_rgbw'):
+            sp_ = clamp(float(s.get('flash_speed', FLASH_SPEED['drop'])))
+            self.flash_mode = self.flash_strobe = True
+            self.flash_master = int(135 + sp_ * (239 - 135))
+            self.flash_shutter = int(16 + sp_ * (131 - 16))
+            self.flash_rgbw = tuple(clamp(float(x)) for x in cz['burst_rgbw'])
         for i, hd in enumerate(hs):
             st = self.st[i]
             # colour: a lamp spread across the room for each head
@@ -513,7 +544,9 @@ class Heads:
                         cue_p = None
             fast = spot_p is not None and sweep_e > 0.0
             mfast = ((not movie) and sweep_e > 0.0) or bool(cv is not None and cv.get('fast'))   # music sweep / HEAD MOMENT
-            step = (MUSIC_SWEEP_DEG_S if (mfast or 0.0 <= now - self.wall_t < 2.6) else SWEEP_DEG_S if fast else MAX_DEG_S) * dt
+            snap = bool(cv is not None and cv.get('snap') and not movie)
+            step = (SNAP_DEG_S if snap else MUSIC_SWEEP_DEG_S if (mfast or 0.0 <= now - self.wall_t < 2.6) else
+                    SWEEP_DEG_S if fast else MAX_DEG_S) * dt
             st['theta'] += clamp(th_t - st['theta'], -step, step)
             pmin, pmax = int(hd.get('pan_min', 0)), int(hd.get('pan_max', 65535))
             if movie:
@@ -539,9 +572,11 @@ class Heads:
                 p_t = clamp(p_t + sd / 540.0 * 65535.0, pmin, pmax)
             if cv is not None:                      # HEAD RELAY: the sweep (inside the head's pan window)
                 p_t = ch.pan(cv, pmin, pmax)
+                if cv.get('pan16') is not None:     # an exact pan (the pocket's turns round a saved aim)
+                    p_t = clamp(float(cv['pan16']), pmin, pmax)
             if st['pan'] is None:
                 st['pan'] = p_t
-            pstep = (MUSIC_SWEEP_DEG_S if mfast else TURN_DEG_S if ((turning or wall_p is not None) and not movie) else
+            pstep = (SNAP_DEG_S if snap else MUSIC_SWEEP_DEG_S if mfast else TURN_DEG_S if ((turning or wall_p is not None) and not movie) else
                      SWEEP_DEG_S if fast else MAX_DEG_S) / 540.0 * 65535.0 * dt
             if not dark:
                 st['pan'] += clamp(p_t - st['pan'], -pstep, pstep)
@@ -561,12 +596,26 @@ class Heads:
                         ss = max(ss, 0.55)          # never white
                         r, g, b = self.match(colorsys.hsv_to_rgb(hh, ss, 1.0), s)
                         w = (1.0 - ss) * 0.35
+                        if cv.get('wbody') and cz.get('act') == 'max':   # Nov 28 (Christmas): candy cane / snow white
+                            r = g = b = 0.55
+                            w = 1.0
             if fire and abs(st['theta']) <= cone:
                 st['flash'] = now + 0.05
+                st['white'] = False
+            if mx_ok:                                            # MAX SHOW: the director's own hits (one per id)
+                src_ = cv if cv is not None else (self.act_fx.get(i) if isinstance(self.act_fx, dict) else None)
+                fid = src_.get('flash') if isinstance(src_, dict) else None
+                if fid is not None and fid != st.get('flash_id'):
+                    st['flash_id'] = fid
+                    if abs(st['theta']) <= cone and now - st.get('flash_t', -10.0) >= 1.0 / max_hz + 0.01:
+                        st['flash'], st['flash_t'] = now + 0.05, now
+                        st['white'] = bool(src_.get('white'))
             if now < st['flash']:
                 lv = 1.0                                         # the hit: full, in the head's colour
                 r, g, b = self.match(colorsys.hsv_to_rgb(hh, max(ss, 0.7), 1.0), s)
                 w = 0.0
+                if st.get('white'):                              # MAX SHOW mono + white: a white hit
+                    r = g = b = w = 1.0
             if hd.get('upright_level') is None:              # node too old to dim upright heads itself: do it here
                 upc = (s.get('dmx_upright') or {'0': [0.2, 20.0]}).get(str(i))   # Head 1 floods the image upright
                 if upc:
@@ -575,8 +624,26 @@ class Heads:
             master = 0 if lv < 0.004 else int(round(MASTER_MIN + clamp(lv) * (MASTER_MAX - MASTER_MIN)))
             a = int(hd.get('addr', 1)) - 1
             if hd.get('type') == 'focus17':                  # Focus Spot: its own 17-channel layout
+                # Nov 19 (Michael: "I want all the rainbow dancing"): the spots aren't capped by the heads' dmx_level
+                # (0.42, there for the bright LM70S beams) -- their own spot_level (default full) instead
+                dl_ = clamp(float(s.get('dmx_level', 0.8)))
+                if dl_ > 0.01 and not movie:                 # (movie nights keep their gentle UV stars)
+                    lv = clamp(lv / dl_ * clamp(float(s.get('spot_level', 1.0))))
                 if 0 <= a and a + 17 <= 512:
                     self.focus_out(data, a, i, hd, pan, st['theta'], lv, hh, ss, s, now, dt, movie, dark)
+                continue
+            if hd.get('type') not in ('mk2_32', 'mk2_114', 'focus17'):
+                self.__dict__.setdefault('_hrgb', {})[i] = (r, g, b)
+            if hd.get('type') in ('mk2_32', 'mk2_114'):      # Dec 12: Betopper LM0740D MKII (own layouts)
+                if hd.get('type') == 'mk2_32' and int(s.get('mk2_mode', 114)) != 32:   # the fixture is set to 114CH
+                    continue                                     # but the node still says 32: send it nothing
+                dl_ = clamp(float(s.get('dmx_level', 0.8)))      # the heads' dmx_level cap is for the LM70S beams;
+                if dl_ > 0.01 and not movie:                     # the centerpiece runs at its own mk2_level (default full)
+                    lv = clamp(lv / dl_ * clamp(float(s.get('mk2_level', 1.0))))
+                if 0 <= a and a + (114 if hd.get('type') == 'mk2_114' else 32) <= 512:
+                    th_ = st['theta']                            # its tilt is 270 deg (the heads' maths assume 180)
+                    self.mk2_out(data, a, hd, pan, th_, lv, r, g, b, w, s, now, dt, (cz or {}).get('part'),
+                                 getattr(self, '_hrgb', {}), dark or movie, beats)
                 continue
             if a < 0 or a + 14 > 512:
                 continue
@@ -591,9 +658,30 @@ class Heads:
             data[a + CH['master']] = master
             data[a + CH['r']], data[a + CH['g']] = int(r * 255), int(g * 255)
             data[a + CH['b']], data[a + CH['w']] = int(b * 255), int(w * 255)
+        try:                                        # Dec 13 REVIEW: one MKII look held (bridge/mk2_look.json), rest dark
+            lk_ = self._mk2_look(now)
+            if lk_:
+                import mk2_looks
+                for i_, hd_ in enumerate(hs):
+                    a_ = int(hd_.get('addr', 1)) - 1
+                    if hd_.get('type') == 'mk2_114':
+                        st_ = self.__dict__.setdefault('_lk', {})
+                        if st_.get('name') != lk_:
+                            st_.update(name=lk_, t0=now)
+                        mk2_looks.draw(data, a_, hd_, lk_, now - st_['t0'], getattr(self, '_lk_aim', None))
+                    elif hd_.get('type') == 'focus17':
+                        data[a_ + 9] = data[a_ + 11] = 0          # spot dimmer + UV off (stays where it is)
+                    elif hd_.get('type') != 'mk2_32':
+                        data[a_ + CH['master']] = 0               # head dimmer off (stays where it is)
+        except Exception as e:
+            self.status = 'mk2 look: %s' % e
         try:
             if not self.ip:
                 return
+            pf_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bridge', 'dmx_pause.flag')
+            if os.path.exists(pf_) and time.time() - os.path.getmtime(pf_) < 600:
+                self.status = 'paused (a fixture demo is driving the node)'   # Dec 12: demos talk to the node
+                return                                                      # directly; 10 min max, then auto-resume
             self.sock.sendto(artdmx(self.seq, int((self.node_cfg or {}).get('universe', 0)), data), (self.ip, ARTNET_PORT))
             self.seq = (self.seq + 1) % 256 or 1
             ns = self.node_status
@@ -605,6 +693,167 @@ class Heads:
                 self.status = 'sending to %s' % h
         except Exception as e:
             self.status = 'cannot send to %s (%s)' % (h, e)
+
+    def _mk2_look(self, now):
+        """The MKII review look named in bridge/mk2_look.json (checked once a second), or None."""
+        c = getattr(self, '_lkc', (0.0, None))
+        if now - c[0] < 1.0:
+            return c[1]
+        name = None
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bridge', 'mk2_look.json')) as f:
+                lj_ = json.load(f)
+            name = lj_.get('look')
+            self._lk_aim = lj_.get('aim')
+            if self._lk_aim == 'dial':                 # the Tap Dial steers it (aim mode writes calib_aim.json)
+                with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bridge', 'calib_aim.json')) as f2:
+                    ca_ = json.load(f2)
+                self._lk_aim = [int(ca_['pan']) / 65535.0 * 540.0, (int(ca_['tilt']) - 32768) * 270.0 / 65535.0]
+        except (OSError, ValueError):
+            name = None
+        self._lkc = (now, name)
+        return name
+
+    MK2 = dict(pan=0, pan_fine=1, tilt=2, tilt_fine=3, speed=4, focus=5, rot=6, master=7, strobe=8, r=9, g=10, b=11,
+               w=12, s_master=23, s_r=25, s_g=26, s_b=27)
+
+    MK2_114 = dict(MK2, s_master=51, s_r=53, s_g=54, s_b=55)   # 114CH: same first 23 channels, ring block moved
+    MK2_MIN_LEAN = 28.0          # straight up from the totem = the ceiling fan (Michael, Dec 12): never steeper than this
+    MK2_PAN_DEG_S, MK2_TILT_DEG_S = 45.0, 30.0   # Michael: it swept "way too quickly" -- slow, graceful glides
+
+    def mk2_out(self, data, a, hd, pan, theta, lv, r, g, b, w, s, now, dt, part, hrgb, calm, beats=0.0):
+        """LM0740D MKII (32ch) -- the CENTERPIECE (Dec 12). Follows the heads' aim but glides slowly (45 deg/s pan,
+        30 deg/s tilt), never steeper than 28 deg (the fan). Uses its features by section:
+          groove:    mid zoom breathing on the bar, ring in a CONTRASTING colour (another head's)
+          build:     zoom slowly tightens, ring brightens
+          drop:      tightest beam, ring full, face + ring swap colours each bar
+          breakdown / calm: wide beam + slow face rotation + built-in two-colour lens patterns (kaleidoscope)
+        Settings: mk2_ring (0-1, default 0.8), mk2_zoom (override, 0 tight .. 255 wide). The node enforces the rest."""
+        C = self.MK2_114 if hd.get('type') == 'mk2_114' else self.MK2
+        lv = clamp(lv)
+        st = getattr(self, '_mk2', None)
+        tilt_t = float(hd.get('tilt_up', 32768)) + int(hd.get('tilt_dir', 1)) * theta / 270.0 * 65535.0
+        if st is None:
+            st = self._mk2 = dict(pan=float(pan), tilt=tilt_t, t0=now)
+        dt = max(0.0, min(0.2, dt))
+        mp = self.MK2_PAN_DEG_S / 540.0 * 65535.0 * dt
+        mt = self.MK2_TILT_DEG_S / 270.0 * 65535.0 * dt
+        st['pan'] += max(-mp, min(mp, pan - st['pan']))
+        st['tilt'] += max(-mt, min(mt, tilt_t - st['tilt']))
+        up = float(hd.get('tilt_up', 32768))
+        lean = (st['tilt'] - up) * 270.0 / 65535.0
+        if abs(lean) < self.MK2_MIN_LEAN:                      # keep out of the fan
+            st['tilt'] = up + math.copysign(self.MK2_MIN_LEAN, lean if lean else 1.0) / 270.0 * 65535.0
+        p16, t16 = int(clamp(st['pan'], 0, 65535)), int(clamp(st['tilt'], 0, 65535))
+        data[a + C['pan']], data[a + C['pan_fine']] = p16 >> 8, p16 & 255
+        data[a + C['tilt']], data[a + C['tilt_fine']] = t16 >> 8, t16 & 255
+        data[a + C['speed']] = int(clamp(int(hd.get('motor_speed', 0)), 0, 255))
+        # a contrasting colour for the ring: the head colour most different from the face
+        alt = (r, g, b)
+        best = -1.0
+        for c_ in (hrgb or {}).values():
+            dd = abs(c_[0] - r) + abs(c_[1] - g) + abs(c_[2] - b)
+            if dd > best:
+                best, alt = dd, c_
+        t = now - st['t0']
+        part = part or 'groove'
+        rot, static, bg = 0, 0, (0.0, 0.0, 0.0)
+        rk = clamp(float(s.get('mk2_ring', 0.8)))
+        if calm:
+            zoom = 180
+        elif part == 'drop':
+            zoom = 10
+            rk = 1.0
+            if int(t / 2.0) % 2:                               # face + ring swap colours every couple of seconds
+                (r, g, b), alt = alt, (r, g, b)
+        elif part == 'build':
+            st.setdefault('b0', now)
+            zoom = int(160 - 140 * clamp((now - st['b0']) / 16.0))   # tightening over ~16 s
+        elif part in ('breakdown', 'calm'):
+            zoom = 220                                          # wide (rotation needs focus >= 140)
+            rot = 200 + int(8 * (0.5 + 0.5 * math.sin(t * 0.15)))   # slow counter-clockwise
+            static = 1 + int(t * 3.0) % 129                     # built-in two-colour lens patterns, slowly changing
+            bg = alt
+        else:
+            zoom = int(90 + 40 * math.sin(t * 0.8))             # groove: the beam breathes
+        if part != 'build':
+            st.pop('b0', None)
+        if s.get('mk2_zoom') is not None:
+            zoom = int(s.get('mk2_zoom'))
+        data[a + C['focus']] = int(clamp(zoom, 0, 255))
+        data[a + C['rot']] = int(clamp(rot, 0, 255))
+        m = 0 if lv < 0.004 else int(round(lv * 255))
+        data[a + C['master']] = m
+        data[a + C['strobe']] = 255 if m > 0 else 0
+        data[a + C['r']], data[a + C['g']] = int(clamp(r) * 255), int(clamp(g) * 255)
+        data[a + C['b']], data[a + C['w']] = int(clamp(b) * 255), int(clamp(w) * 255)
+        data[a + 15] = static                                   # ch 16: static pattern (0 = none)
+        data[a + 18], data[a + 19], data[a + 20] = (int(clamp(x) * 255) for x in bg)   # ch 19-21: pattern background
+        data[a + C['s_master']] = int(round(lv * rk * 255))
+        data[a + C['s_r']], data[a + C['s_g']], data[a + C['s_b']] = (int(clamp(x) * 255) for x in alt)
+        if hd.get('type') == 'mk2_114':
+            self.mk2_pixels(data, a, s, part, calm, beats, (r, g, b), alt, rk, lv, w)
+
+    def mk2_pixels(self, data, a, s, part, calm, beats, ca, cb, rk, lv, w):
+        """114CH PIXEL MODE (Dec 12): the 7 face lenses (ch 24-51, RGBW) + the 18 ring LEDs (ch 61-114, RGB) drawn
+        here, beat-locked. Main R/G/B/W (10-13) and the ring colour (54-56) go to 0 so the pixels take over.
+          groove:    centre = colour A, the outer six = colour B; a ripple from the centre out on every beat;
+                     ring = a rainbow turning once every 2 bars
+          build:     a bright lens runs round the outer six, faster as the build goes; ring turns once a bar
+          drop:      the face splits in two halves (A | B) that swap every beat; ring rainbow once every 2 beats
+          breakdown / calm: KALEIDOSCOPE -- outer lenses alternate A/B and step round one place a beat, centre
+                     blends; ring rainbow drifting slowly (with the face rotation + wide zoom set above)
+          Miami Vice (max_pair set): the ring alternates the two colours instead of the rainbow.
+        Settings: mk2_centre (lens number in the middle, default 1), mk2_order (outer lens numbers clockwise)."""
+        import colorsys as _cs
+        for k in range(9, 13):
+            data[a + k] = 0                                     # main RGBW off -> point control takes over
+        data[a + 15] = 0                                        # no built-in static pattern
+        for k in (53, 54, 55):
+            data[a + k] = 0                                     # ring colour off -> ring LEDs take over
+        centre = int(s.get('mk2_centre', 1))
+        order = [int(x) for x in (s.get('mk2_order') or [n for n in range(1, 8) if n != centre])][:6]
+        bb = beats % 1.0
+        part = 'calm' if calm else (part or 'groove')
+        face = {}
+        if part == 'drop':
+            sw = int(beats) % 2
+            for j, n in enumerate(order):
+                face[n] = (ca if (j < 3) ^ sw else cb, 1.0)
+            face[centre] = (ca if sw else cb, 1.0)
+        elif part == 'build':
+            pos = (beats * (2.0 if beats % 16 > 8 else 1.0)) % 6
+            for j, n in enumerate(order):
+                d = min((j - pos) % 6, (pos - j) % 6)
+                face[n] = (cb, 0.25 + 0.75 * max(0.0, 1.0 - d))
+            face[centre] = (ca, 0.6)
+        elif part in ('breakdown', 'calm'):
+            step = int(beats)
+            for j, n in enumerate(order):
+                face[n] = (ca if (j + step) % 2 == 0 else cb, 0.85)
+            mix = 0.5 + 0.5 * math.sin(beats * math.pi / 4)
+            face[centre] = (tuple(x * mix + y * (1 - mix) for x, y in zip(ca, cb)), 0.9)
+        else:                                                   # groove: ripple out from the centre each beat
+            face[centre] = (ca, 0.45 + 0.55 * math.exp(-bb / 0.18))
+            for n in order:
+                face[n] = (cb, 0.45 + 0.55 * math.exp(-max(0.0, bb - 0.22) / 0.2) if bb >= 0.22 else 0.45)
+        for n in range(1, 8):
+            col, k = face.get(n, ((0, 0, 0), 0.0))
+            base = a + 23 + 4 * (n - 1)
+            data[base], data[base + 1], data[base + 2] = (int(clamp(x * k) * 255) for x in col)
+            data[base + 3] = int(clamp(w * k) * 255)
+        rev = {'drop': 2.0, 'build': 4.0}.get(part, 32.0 if part in ('breakdown', 'calm') else 8.0)   # beats a turn
+        rot = (beats / rev) % 1.0
+        mp_ = s.get('max_pair', -1)
+        pair = mp_ is not None and int(mp_) >= 0
+        for k_ in range(18):
+            ph = (k_ / 18.0 + rot) % 1.0
+            if pair:
+                col = ca if int(ph * 6) % 2 == 0 else cb
+            else:
+                col = _cs.hsv_to_rgb(ph, 1.0, 1.0)
+            base = a + 60 + 3 * k_
+            data[base], data[base + 1], data[base + 2] = (int(clamp(x) * 255) for x in col)
 
     def focus_out(self, data, a, i, hd, pan, theta, lv, hh, ss, s, now, dt, movie, dark):
         """FOCUS SPOT (ADJ Focus Spot One, 17ch): the same brightness as the heads and the lamps' colour on the
@@ -634,12 +883,60 @@ class Heads:
                 az = float(hold['az']) % 360.0
                 az += float(hold.get('drift', 0.0)) * math.sin(2 * math.pi * now / max(5.0, float(hold.get('drift_s', 40.0))))
                 t_pan = (az % 360.0) / 540.0 * 65535.0
+                if hold.get('pan') is not None:                  # Nov 30: an exact pan (0-540) -- the duel's short way round
+                    t_pan = clamp(float(hold['pan']), 0.0, 540.0) / 540.0 * 65535.0
                 t_lean = float(hold.get('lean', 30.0))
             except (KeyError, TypeError, ValueError):
                 pass
-        step16 = MAX_DEG_S / 540.0 * 65535.0 * dt                # glide, never snap (quiet, no whip pans)
+        spd = MAX_DEG_S
+        if isinstance(hold, dict) and hold.get('deg_s') and not dark:
+            spd = clamp(float(hold['deg_s']), 10.0, 400.0)       # Nov 30: the spots' beat-locked aims + duel attacks
+        sc = fx.get('scan')
+        if sc and not movie and not dark and hd.get('calibrated'):
+            # Nov 19 (Michael: "the spots feel confined -- I'd love them to act as RAINBOW SPOTLIGHTS THAT SCAN THE
+            # ROOM"): each spot sweeps wide round its tapestry heading and rises / falls, the two in mirror image;
+            # beams stay high (20-55 deg from straight up: walls + ceiling, over people's heads). The node still
+            # enforces every no-go zone on top.
+            sc = sc if isinstance(sc, dict) else {}
+            first = i == min(SCAN_CENTRE) if i in SCAN_CENTRE else True
+            ph = 0.0 if first else 0.5
+            c_az = float(sc.get('az', SCAN_CENTRE.get(i, 190.0)))
+            amp = clamp(float(sc.get('deg', SCAN_AMP.get(i, 120.0))), 0.0, 200.0)
+            sty = sc.get('style')
+            per_ = max(4.0, float(sc.get('period', 12.0)))
+            if sty == 'v':                                       # Nov 30: VERTICAL -- up + down on one fixed heading
+                hl_ = V_AZ.get(i) or [c_az]
+                t_az = float(hl_[int(sc.get('v_i', 0)) % len(hl_)])
+            elif sty in ('h', 'x'):                              # Nov 30 ("more INTENTIONAL"): a broad, even swing that
+                t_az = c_az + amp * _swing(now / per_ + ph)      # pauses at each end before coming back
+            else:
+                t_az = c_az + amp * math.sin(2 * math.pi * (now / per_ + ph))
+            t_pan = clamp(t_az, 0.0, 540.0) / 540.0 * 65535.0
+            lo_, hi_ = float(sc.get('lean_lo', 20.0)), min(55.0, float(sc.get('lean_hi', 55.0)))
+            if i in SCAN_LEAN:                                   # Nov 30: calibrated with Michael (Tap Dial aim mode)
+                lo_, hi_ = SCAN_LEAN[i]
+            if sty == 'v':                                       # Nov 30: the full tilt range, pausing top + bottom
+                t_lean = lo_ + (hi_ - lo_) * (0.5 + 0.5 * _swing(now / max(1.5, float(sc.get('tilt_s', 3.0))) + ph))
+            elif sty == 'x':                                     # figure-of-8: two rises per swing, locked to it
+                t_lean = lo_ + (hi_ - lo_) * (0.5 + 0.5 * math.sin(2 * math.pi * (2.0 * now / per_ + 2.0 * ph)))
+            elif sty == 'h':                                     # horizontal: one steady height (no wobble)
+                t_lean = lo_ + (hi_ - lo_) * 0.7
+            else:
+                t_lean = lo_ + (hi_ - lo_) * (0.5 + 0.5 * math.sin(2 * math.pi * (now / 7.3 + ph)))
+            for z_lo, z_hi, z_cap in SCAN_CAPS.get(i, ()):   # Nov 30: respect the node's zone SMOOTHLY (the glide below
+                if z_lo <= t_az % 360.0 <= z_hi:                # eases the beam up before it gets there -- no node 'pop')
+                    t_lean = min(t_lean, z_cap)
+                elif min(abs((t_az - z_lo + 180) % 360 - 180), abs((t_az - z_hi + 180) % 360 - 180)) < 25.0:
+                    t_lean = min(t_lean, z_cap + (hi_ - z_cap) * min(abs((t_az - z_lo + 180) % 360 - 180),
+                                                                     abs((t_az - z_hi + 180) % 360 - 180)) / 25.0)
+            spd = clamp(float(sc.get('deg_s', 120.0)), 10.0, 200.0)
+            f['scan_az'] = t_az
+        if fx.get('freeze'):                                     # Nov 30: a muted spot parks (no sweeping in the dark)
+            t_pan, t_lean = f['pan'], f['lean']
+            f.pop('scan_az', None)
+        step16 = spd / 540.0 * 65535.0 * dt                      # glide, never snap (quiet, no whip pans)
         f['pan'] += clamp(t_pan - f['pan'], -step16, step16)
-        f['lean'] += clamp(t_lean - f['lean'], -MAX_DEG_S * dt, MAX_DEG_S * dt)
+        f['lean'] += clamp(t_lean - f['lean'], -spd * dt, spd * dt)
         p16 = int(clamp(f['pan'], 0, 65535))
         tilt = int(clamp(int(hd.get('tilt_up', 32768)) + int(hd.get('tilt_dir', 1)) * f['lean'] / 240.0 * 65535.0, 0, 65535))
         deg = (hh * 360.0) % 360.0                               # nearest colour-wheel slot to the lamps' hue
@@ -694,6 +991,25 @@ class Heads:
         data[a + 10] = 12 if uv > 0 else 0                       # UV shutter open (never strobe)
         data[a + 11] = uv
         data[a + 15] = int(clamp(int(hd.get('motor_speed', 0)), 0, 255))
+
+    def _guest(self):
+        """Guest mode (rig_control's guest_mode.json): no strobe of any kind. Read every 5 s; unreadable = guest
+        (safe side) only if the file exists."""
+        t = time.time()
+        c = getattr(self, '_guest_c', None)
+        if c and t - c[0] < 5.0:
+            return c[1]
+        g = False
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guest_mode.json')
+        try:
+            with open(p) as f:
+                g = bool(json.load(f).get('guest'))
+        except FileNotFoundError:
+            g = False
+        except (OSError, ValueError):
+            g = True
+        self._guest_c = (t, g)
+        return g
 
     def describe(self):
         return self.status
